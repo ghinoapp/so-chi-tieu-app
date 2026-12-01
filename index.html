@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>Sổ chi tiêu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202938;
+      --muted: #768194;
+      --line: #e7ebf0;
+      --paper: #ffffff;
+      --canvas: #f4f6f8;
+      --blue: #3466db;
+      --blue-soft: #edf2ff;
+      --green: #208765;
+      --green-soft: #eaf7f1;
+      --red: #c94f50;
+      --red-soft: #fff0ef;
+      --amber: #a86b12;
+      --amber-soft: #fff6e7;
+      --shadow: 0 10px 28px rgba(31, 45, 68, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-height: 100vh; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 34px 28px 56px; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 26px; }
+    .brand { display: flex; gap: 13px; align-items: center; }
+    .brand-mark { width: 46px; height: 46px; border-radius: 15px; background: var(--blue); color: white; display: grid; place-items: center; box-shadow: 0 7px 18px #3466db30; }
+    .brand-mark svg { width: 23px; height: 23px; }
+    h1 { font-size: 22px; letter-spacing: -.5px; margin: 0 0 3px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+    .controls { display: flex; gap: 9px; align-items: center; }
+    .control, .icon-button { background: var(--paper); border: 1px solid var(--line); color: var(--ink); border-radius: 11px; height: 42px; }
+    .control { padding: 0 12px; }
+    input[type="month"] { min-width: 158px; }
+    .wallet-select { min-width: 135px; }
+    .icon-button { width: 42px; display: grid; place-items: center; position: relative; }
+    .icon-button svg { width: 19px; height: 19px; }
+    .badge { position: absolute; top: -5px; right: -5px; border: 2px solid var(--canvas); background: var(--red); color: white; border-radius: 20px; min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; font-size: 10px; font-weight: 750; }
+    .tabs { display: flex; gap: 5px; padding: 5px; background: #e9edf2; border-radius: 14px; width: fit-content; margin-bottom: 25px; max-width: 100%; }
+    .tab { border: 0; background: transparent; color: #667184; border-radius: 10px; padding: 10px 15px; font-weight: 650; font-size: 13px; white-space: nowrap; }
+    .tab.active { color: var(--ink); background: var(--paper); box-shadow: 0 2px 6px #26334612; }
+    .tab .tab-count { margin-left: 6px; background: var(--red); color: white; font-size: 10px; padding: 2px 6px; border-radius: 20px; }
+    .lock-note { display: flex; gap: 9px; align-items: center; padding: 11px 14px; border: 1px solid #f0dfbd; color: #805a20; border-radius: 12px; background: var(--amber-soft); font-size: 13px; margin: -10px 0 18px; }
+    .lock-note svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+    .summary-card, .panel { background: var(--paper); border: 1px solid #edf0f4; border-radius: 17px; box-shadow: var(--shadow); }
+    .summary-card { padding: 19px 20px; min-height: 112px; }
+    .summary-label { color: var(--muted); font-size: 12px; font-weight: 620; margin-bottom: 10px; }
+    .summary-value { font-size: clamp(20px, 3vw, 26px); letter-spacing: -.6px; font-weight: 760; }
+    .summary-foot { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .panel { padding: 21px; margin-bottom: 16px; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+    .panel-title { margin: 0; font-size: 16px; letter-spacing: -.2px; }
+    .panel-subtitle { color: var(--muted); font-size: 12px; margin-top: 5px; line-height: 1.5; }
+    .section-title { font-size: 14px; font-weight: 730; margin: 0 0 13px; }
+    .form-grid { display: grid; grid-template-columns: 1.15fr 1fr .8fr 1fr auto; gap: 10px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label { color: #687486; font-size: 11px; font-weight: 650; }
+    .field input, .field select, .budget-input, .budget-mode { min-width: 0; width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: #fff; outline: none; }
+    .field input:focus, .field select:focus, .budget-input:focus, .budget-mode:focus { border-color: #87a6f4; box-shadow: 0 0 0 3px #3466db16; }
+    .btn { border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 680; font-size: 12px; white-space: nowrap; }
+    .btn-primary { color: white; background: var(--blue); }
+    .btn-primary:hover { background: #2959c8; }
+    .btn-secondary { color: #37465c; background: #eff2f6; }
+    .btn-outline { color: #3e5fba; background: white; border: 1px solid #d7e0f5; }
+    .btn-quiet { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .helper { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 9px; }
+    .divider { height: 1px; background: var(--line); margin: 18px 0; }
+    .calendar-head { display: grid; grid-template-columns: repeat(7, 1fr); color: #8a94a3; font-size: 10px; text-align: center; padding: 0 0 7px; }
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .day-cell { min-height: 74px; padding: 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+    .day-cell.outside { background: #fafbfd; color: #b4bdc8; }
+    .day-cell.today { background: #f4f7ff; }
+    .day-number { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #596578; }
+    .today .day-number strong { display: inline-grid; width: 21px; height: 21px; place-items: center; background: var(--blue); color: white; border-radius: 50%; }
+    .day-amount { color: var(--green); font-size: 10px; font-weight: 720; margin-top: 8px; overflow-wrap: anywhere; }
+    .day-dot { width: 5px; height: 5px; display: inline-block; background: var(--green); border-radius: 50%; }
+    .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 18px 0 10px; }
+    .list-head .section-title { margin: 0; }
+    .list-count { color: var(--muted); font-size: 11px; }
+    .record-list { display: flex; flex-direction: column; }
+    .record-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef1f4; }
+    .record-row:last-child { border-bottom: 0; }
+    .record-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; color: var(--blue); background: var(--blue-soft); flex: 0 0 auto; font-size: 14px; font-weight: 750; }
+    .record-icon.expense { color: var(--amber); background: var(--amber-soft); }
+    .record-main { min-width: 0; flex: 1; }
+    .record-name { font-size: 13px; font-weight: 690; overflow-wrap: anywhere; }
+    .record-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .record-amount { font-size: 13px; font-weight: 730; white-space: nowrap; }
+    .record-amount.income { color: var(--green); }
+    .record-actions { display: flex; gap: 5px; }
+    .small-action { border: 0; width: 30px; height: 30px; display: grid; place-items: center; background: transparent; color: #9aa3af; border-radius: 8px; }
+    .small-action:hover { color: var(--red); background: var(--red-soft); }
+    .small-action svg { width: 15px; height: 15px; }
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 12px; }
+    .empty-mark { width: 40px; height: 40px; margin: 0 auto 10px; border-radius: 14px; display: grid; place-items: center; background: #f0f3f7; color: #8c98a9; font-size: 18px; }
+    .expense-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, .75fr); gap: 16px; align-items: start; }
+    .category-breakdown { display: flex; flex-direction: column; gap: 14px; }
+    .breakdown-row { display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; align-items: center; }
+    .breakdown-label { font-size: 12px; font-weight: 630; }
+    .breakdown-value { font-size: 11px; color: var(--muted); }
+    .bar { height: 6px; background: #edf0f4; border-radius: 10px; overflow: hidden; grid-column: 1 / -1; }
+    .bar > span { display: block; height: 100%; border-radius: inherit; background: #7e9bec; }
+    .budget-list { display: flex; flex-direction: column; }
+    .budget-base-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 2px 0 19px; }
+    .budget-base-grid .summary-card { min-height: 88px; padding: 14px 15px; box-shadow: none; background: #fafbfd; }
+    .budget-base-grid .summary-label { margin-bottom: 7px; }
+    .budget-base-grid .summary-value { font-size: 19px; }
+    .budget-row { display: grid; grid-template-columns: minmax(150px, 1.25fr) minmax(110px, .72fr) minmax(130px, .9fr) minmax(128px, .9fr) 86px; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid #edf0f4; }
+    .budget-category { font-size: 12px; font-weight: 690; }
+    .budget-edit { display: flex; gap: 6px; align-items: center; }
+    .budget-mode { width: 73px; padding: 0 7px; font-size: 11px; height: 35px; }
+    .budget-input { height: 35px; padding: 0 8px; font-size: 11px; }
+    .budget-value { font-size: 12px; font-weight: 660; }
+    .budget-detail { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .budget-daily { font-size: 11px; font-weight: 650; text-align: right; }
+    .budget-progress { height: 4px; border-radius: 8px; overflow: hidden; background: #edf0f4; margin-top: 6px; }
+    .budget-progress span { height: 100%; display: block; background: var(--green); }
+    .budget-progress span.over { background: var(--red); }
+    .budget-percent { text-align: right; font-size: 11px; font-weight: 700; color: #657287; }
+    .budget-percent.over { color: var(--red); }
+    .budget-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .budget-headings { display: grid; grid-template-columns: minmax(150px, 1.25fr) minmax(110px, .72fr) minmax(130px, .9fr) minmax(128px, .9fr) 86px; gap: 12px; padding: 0 0 9px; color: #8993a2; font-size: 10px; font-weight: 650; }
+    .budget-headings span:last-child { text-align: right; }
+    .inline-add { display: flex; gap: 8px; align-items: center; }
+    .inline-add input { height: 37px; min-width: 0; width: 190px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; }
+    .budget-note { padding: 11px 13px; background: var(--blue-soft); color: #4e6295; border-radius: 11px; font-size: 11px; line-height: 1.55; margin-top: 14px; }
+    .alert-list { display: flex; flex-direction: column; gap: 10px; }
+    .alert-item { display: flex; gap: 12px; padding: 14px; background: #fff; border: 1px solid #f2dddc; border-radius: 13px; }
+    .alert-symbol { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: var(--red); background: var(--red-soft); flex: 0 0 auto; }
+    .alert-symbol svg { width: 17px; height: 17px; }
+    .alert-title { font-size: 12px; font-weight: 730; }
+    .alert-copy { font-size: 11px; color: #727d8d; line-height: 1.5; margin-top: 4px; }
+    .footnote { color: var(--muted); font-size: 10px; line-height: 1.5; margin: 13px 2px 0; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; padding: 20px; display: none; place-items: center; background: #17213366; }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(410px, 100%); background: white; border-radius: 17px; padding: 22px; box-shadow: 0 20px 70px #17213335; }
+    .modal h2 { margin: 0; font-size: 17px; }
+    .modal p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+    .toast { position: fixed; z-index: 20; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; background: #253246; color: white; border-radius: 11px; padding: 11px 15px; font-size: 12px; box-shadow: var(--shadow); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 800px) {
+      .shell { padding: 24px 18px 42px; }
+      .topbar { flex-direction: column; }
+      .controls { width: 100%; }
+      .controls .control { flex: 1; }
+      .summary-grid { gap: 9px; }
+      .summary-card { padding: 15px; min-height: 102px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid .btn { grid-column: 1 / -1; }
+      .expense-layout { grid-template-columns: 1fr; }
+      .budget-headings { display: none; }
+      .budget-base-grid { grid-template-columns: 1fr; gap: 7px; }
+      .budget-base-grid .summary-card { min-height: 0; }
+      .budget-row { grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px 0; }
+      .budget-row .budget-category { grid-column: 1 / -1; }
+      .budget-row .budget-cell::before { display: block; color: #8993a2; font-size: 9px; font-weight: 650; margin-bottom: 5px; }
+      .budget-row .budget-cell:nth-child(2)::before { content: "Cài đặt"; }
+      .budget-row .budget-cell:nth-child(3)::before { content: "Ngân sách / đã chi"; }
+      .budget-row .budget-cell:nth-child(4)::before { content: "Giới hạn mỗi ngày"; }
+      .budget-row .budget-percent { align-self: end; }
+      .inline-add input { width: 150px; }
+    }
+    @media (max-width: 520px) {
+      .shell { padding: 20px 13px calc(28px + env(safe-area-inset-bottom)); }
+      h1 { font-size: 20px; }
+      .brand-mark { width: 42px; height: 42px; }
+      .tabs { width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; margin-bottom: 18px; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab { flex: 1 0 auto; padding: 9px 10px; font-size: 11px; }
+      .tab .tab-count { margin-left: 3px; }
+      .control { height: 40px; font-size: 12px; }
+      input[type="month"] { min-width: 0; }
+      .wallet-select { min-width: 120px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-card:last-child { grid-column: 1 / -1; min-height: 88px; }
+      .summary-card { padding: 13px; }
+      .summary-label { font-size: 10px; margin-bottom: 8px; }
+      .summary-value { font-size: 19px; }
+      .panel { padding: 16px; border-radius: 15px; }
+      .panel-head { flex-direction: column; gap: 10px; }
+      .form-grid { gap: 9px; }
+      .field label { font-size: 10px; }
+      .field input, .field select { height: 39px; font-size: 12px; padding: 0 9px; }
+      .calendar-head { font-size: 9px; }
+      .day-cell { min-height: 57px; padding: 5px; }
+      .day-number { font-size: 10px; }
+      .day-amount { font-size: 8px; margin-top: 6px; }
+      .record-row { gap: 9px; }
+      .record-icon { width: 33px; height: 33px; }
+      .record-name { font-size: 12px; }
+      .record-meta { font-size: 10px; }
+      .record-amount { font-size: 11px; }
+      .record-actions { gap: 0; }
+      .budget-row { gap: 9px; }
+      .budget-value { font-size: 11px; }
+      .budget-daily { font-size: 10px; }
+      .budget-actions { flex-direction: column; }
+      .budget-actions .btn { width: 100%; }
+      .inline-add { width: 100%; }
+      .inline-add input { flex: 1; width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3m2 0h3m-8 4h3m2 0h3"/></svg></div>
+        <div><h1>Sổ chi tiêu</h1><div class="subtitle">Theo dõi thu nhập và ngân sách của bạn</div></div>
+      </div>
+      <div class="controls">
+        <input id="monthPicker" class="control" type="month" aria-label="Chọn tháng">
+        <select id="walletPicker" class="control wallet-select" aria-label="Chọn ví">
+          <option value="KRW">₩ Won Hàn</option>
+          <option value="VND">₫ Việt Nam đồng</option>
+        </select>
+        <button class="icon-button" id="bellButton" aria-label="Mở cảnh báo" title="Cảnh báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="bellBadge" class="badge" hidden>0</span></button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Các mục">
+      <button class="tab active" data-tab="work">Lịch làm</button>
+      <button class="tab" data-tab="expenses">Chi tiêu</button>
+      <button class="tab" data-tab="budget">Chi tiêu %</button>
+      <button class="tab" data-tab="alerts">Thông báo <span class="tab-count" id="tabAlertCount" hidden>0</span></button>
+    </nav>
+    <div id="lockNote" class="lock-note" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Tháng đã qua ở chế độ chỉ xem. Không thể thêm, sửa hoặc xóa dữ liệu.</div>
+
+    <section class="summary-grid" id="summaryGrid"></section>
+
+    <section class="view active" id="view-work">
+      <div class="panel">
+        <div class="panel-head"><div><h2 class="panel-title">Lịch làm trong tháng</h2><div class="panel-subtitle">Thêm các ca làm để tự cộng tổng lương tháng cho ví đang chọn.</div></div></div>
+        <form id="workForm" class="form-grid">
+          <div class="field"><label for="workDate">Ngày làm</label><input id="workDate" type="date" required></div>
+          <div class="field"><label for="workTitle">Ca làm / ghi chú</label><input id="workTitle" type="text" maxlength="70" placeholder="Ví dụ: Ca tối" required></div>
+          <div class="field"><label for="workHours">Số giờ (tùy chọn)</label><input id="workHours" type="number" min="0" step="0.25" placeholder="8"></div>
+          <div class="field"><label id="workAmountLabel" for="workAmount">Tiền lương ca</label><input id="workAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+          <button class="btn btn-primary" type="submit">+ Thêm ca làm</button>
+        </form>
+        <div class="helper">Nhập tiền lương thực nhận của từng ca. Tổng các ca trong lịch làm là tổng lương tháng dùng để tính ngân sách theo %.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2 class="panel-title" id="calendarTitle">Lịch tháng</h2><div class="panel-subtitle">Ngày có ca làm được đánh dấu kèm tổng lương trong ngày.</div></div></div>
+        <div class="calendar-head"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span><span>Thứ 7</span><span>Chủ nhật</span></div>
+        <div id="calendar" class="calendar"></div>
+        <div class="list-head"><h3 class="section-title">Các ca làm</h3><span class="list-count" id="workCount"></span></div>
+        <div id="workList" class="record-list"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-expenses">
+      <div class="expense-layout">
+        <div>
+          <div class="panel">
+            <div class="panel-head"><div><h2 class="panel-title">Ghi khoản chi</h2><div class="panel-subtitle">Mỗi khoản chi được lưu theo tháng và ví đang chọn.</div></div></div>
+            <form id="expenseForm" class="form-grid" style="grid-template-columns: 1fr 1.15fr .9fr 1fr auto">
+              <div class="field"><label for="expenseDate">Ngày chi</label><input id="expenseDate" type="date" required></div>
+              <div class="field"><label for="expenseCategory">Mục chi</label><select id="expenseCategory" required></select></div>
+              <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+              <div class="field"><label for="expenseNote">Ghi chú (tùy chọn)</label><input id="expenseNote" type="text" maxlength="70" placeholder="Mua ở đâu…"></div>
+              <button class="btn btn-primary" type="submit">+ Thêm khoản chi</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="list-head" style="margin-top:0"><h2 class="panel-title">Khoản chi trong tháng</h2><span class="list-count" id="expenseCount"></span></div>
+            <div id="expenseList" class="record-list"></div>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">Theo mục chi</h2><div class="panel-subtitle">Tổng đã chi trong tháng này.</div></div></div>
+          <div class="category-breakdown" id="breakdown"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-budget">
+      <div class="panel">
+        <div class="panel-head"><div><h2 class="panel-title">Ngân sách tháng</h2><div class="panel-subtitle">Ngân sách theo % tự tính từ tổng lương trên tab Lịch làm.</div></div>
+          <div class="inline-add"><input id="newCategoryName" type="text" maxlength="45" placeholder="Tên mục chi mới"><button id="addCategory" class="btn btn-outline" type="button">+ Thêm mục</button></div>
+        </div>
+        <div class="budget-base-grid" id="budgetBaseSummary"></div>
+        <div class="budget-headings"><span>Mục chi</span><span>Kiểu / giá trị</span><span>Ngân sách / đã chi</span><span>Giới hạn mỗi ngày</span><span>Đã dùng</span></div>
+        <div id="budgetList" class="budget-list"></div>
+        <div class="budget-actions"><button id="saveMonthBudgets" class="btn btn-primary" type="button">Lưu ngân sách tháng này</button><button id="saveDefaultBudgets" class="btn btn-outline" type="button">Lưu làm mặc định cho tháng mới</button></div>
+        <div class="budget-note">Cài đặt mặc định được dùng cho các tháng chưa có ngân sách riêng. Bạn có thể lưu thay đổi chỉ cho tháng đang xem, hoặc cập nhật mặc định áp dụng cho các tháng mới. Ngân sách theo % = tỷ lệ × số tiền còn lại sau khi trừ tất cả ngân sách cố định; khoản đã chi không làm thay đổi cơ sở tính này.</div>
+        <div class="footnote">Giới hạn mỗi ngày = ngân sách tháng ÷ số ngày còn lại trong tháng, tính cả hôm nay. Khoản “đã chi” lấy theo ngày ghi trên từng khoản chi.</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-alerts">
+      <div class="panel">
+        <div class="panel-head"><div><h2 class="panel-title">Cảnh báo trong tháng</h2><div class="panel-subtitle">Chỉ liệt kê khi chi vượt 100% giới hạn ngày hoặc giới hạn tháng. Cảnh báo chỉ hiển thị trong trang này.</div></div></div>
+        <div id="alertList" class="alert-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal"><h2 id="confirmTitle">Xác nhận xóa</h2><p id="confirmCopy">Bạn có chắc muốn xóa khoản này?</p><div class="modal-actions"><button id="cancelDelete" class="btn btn-secondary" type="button">Hủy</button><button id="confirmDelete" class="btn btn-primary" type="button" style="background:var(--red)">Xóa</button></div></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const STORAGE_KEY = 'so-chi-tieu.v1';
+    const today = new Date();
+    const TODAY_KEY = dateKey(today);
+    const THIS_MONTH = TODAY_KEY.slice(0, 7);
+    const seedCategories = [
+      ['rent', 'Tiền nhà'], ['utilities', 'Tiền điện/nước/gas'], ['food', 'Tiền ăn'],
+      ['fun', 'Tiền giải trí'], ['transport', 'Tiền đi lại'], ['study', 'Tiền học'], ['debt', 'Trả nợ']
+    ];
+    const icons = {
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>',
+      warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 4.3 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5m0 3h.01"/></svg>'
+    };
+    const clone = value => JSON.parse(JSON.stringify(value));
+    const defaultConfig = () => Object.fromEntries(seedCategories.map(([id]) => [id, { mode: 'fixed', value: 0 }]));
+    function freshState() {
+      return { wallet: 'KRW', month: THIS_MONTH, tab: 'work', categories: seedCategories.map(([id, name]) => ({ id, name })), standards: { KRW: defaultConfig(), VND: defaultConfig() }, months: {} };
+    }
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved || typeof saved !== 'object') return freshState();
+        const result = { ...freshState(), ...saved };
+        if (!Array.isArray(result.categories) || !result.categories.length) result.categories = freshState().categories;
+        result.categories = result.categories.filter(c => c && typeof c.id === 'string' && typeof c.name === 'string');
+        result.standards = result.standards || {};
+        for (const wallet of ['KRW', 'VND']) {
+          const defaults = defaultConfig();
+          for (const cat of result.categories) defaults[cat.id] = result.standards[wallet]?.[cat.id] || { mode: 'fixed', value: 0 };
+          result.standards[wallet] = defaults;
+        }
+        result.months ||= {};
+        result.wallet = result.wallet === 'VND' ? 'VND' : 'KRW';
+        result.month = /^\d{4}-\d{2}$/.test(result.month) ? result.month : THIS_MONTH;
+        result.tab = ['work', 'expenses', 'budget', 'alerts'].includes(result.tab) ? result.tab : 'work';
+        return result;
+      } catch (_) { return freshState(); }
+    }
+    let state = loadState();
+    let toastTimer;
+    let pendingDelete = null;
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+    function currentWallet() { return state.wallet; }
+    function monthData(create = false) {
+      state.months ||= {};
+      if (!state.months[state.month] && create) state.months[state.month] = {};
+      const byWallet = state.months[state.month] || {};
+      if (!byWallet[state.wallet] && create) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
+      state.months[state.month] = byWallet;
+      if (create && !byWallet[state.wallet]) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
+      const data = byWallet[state.wallet] || { work: [], expenses: [], budgets: null };
+      data.work ||= [];
+      data.expenses ||= [];
+      return data;
+    }
+    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function money(value, compact = false) {
+      const opts = { style: 'currency', currency: state.wallet, maximumFractionDigits: 0, minimumFractionDigits: 0 };
+      if (compact && Math.abs(value) >= 1000000) return new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(value) + (state.wallet === 'KRW' ? ' ₩' : ' ₫');
+      try { return new Intl.NumberFormat('vi-VN', opts).format(Math.round(Number(value) || 0)); }
+      catch (_) { return `${Math.round(Number(value) || 0).toLocaleString('vi-VN')} ${state.wallet}`; }
+    }
+    function monthLabel(month) {
+      const [year, m] = month.split('-').map(Number);
+      return new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(new Date(year, m - 1, 1));
+    }
+    function formatDate(key, opts = { day: 'numeric', month: 'short' }) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Intl.DateTimeFormat('vi-VN', opts).format(new Date(y, m - 1, d));
+    }
+    function monthPast() { return state.month < THIS_MONTH; }
+    function editable() { return !monthPast(); }
+    function allMonthData() { return monthData(false); }
+    function totalIncome(data = allMonthData()) { return data.work.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+    function totalSpent(data = allMonthData()) { return data.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+    function spentByCategory(categoryId, data = allMonthData()) { return data.expenses.filter(item => item.categoryId === categoryId).reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+    function budgetConfig(categoryId, data, draft) {
+      return draft?.[categoryId] || data.budgets?.[categoryId] || state.standards[state.wallet]?.[categoryId] || { mode: 'fixed', value: 0 };
+    }
+    function fixedBudgetTotal(data = allMonthData(), draft = null) {
+      return state.categories.reduce((sum, category) => {
+        const config = budgetConfig(category.id, data, draft);
+        return sum + (config.mode === 'percent' ? 0 : Math.max(0, Number(config.value) || 0));
+      }, 0);
+    }
+    function percentBudgetBase(data = allMonthData(), draft = null) {
+      return Math.max(0, totalIncome(data) - fixedBudgetTotal(data, draft));
+    }
+    function getBudget(categoryId, data = allMonthData(), draft = null) {
+      const config = budgetConfig(categoryId, data, draft);
+      const value = Math.max(0, Number(config.value) || 0);
+      const mode = config.mode === 'percent' ? 'percent' : 'fixed';
+      const budget = mode === 'percent' ? percentBudgetBase(data, draft) * value / 100 : value;
+      return { mode, value, budget };
+    }
+    function monthDaysLeft() {
+      if (state.month < THIS_MONTH) return 0;
+      if (state.month > THIS_MONTH) return new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate();
+      const end = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+      return Math.max(1, end - today.getDate() + 1);
+    }
+    function alertsFor(data = allMonthData()) {
+      const alerts = [];
+      const daysLeft = monthDaysLeft();
+      for (const cat of state.categories) {
+        const cfg = getBudget(cat.id, data);
+        const spent = spentByCategory(cat.id, data);
+        const dailyLimit = daysLeft ? cfg.budget / daysLeft : 0;
+        const todaySpent = data.expenses.filter(item => item.categoryId === cat.id && item.date === TODAY_KEY).reduce((n, item) => n + (Number(item.amount) || 0), 0);
+        if (cfg.budget >= 0 && spent > cfg.budget) alerts.push({ key: `${cat.id}-month`, category: cat.name, type: 'month', spent, limit: cfg.budget, over: spent - cfg.budget });
+        if (state.month === THIS_MONTH && daysLeft && todaySpent > dailyLimit) alerts.push({ key: `${cat.id}-day`, category: cat.name, type: 'day', spent: todaySpent, limit: dailyLimit, over: todaySpent - dailyLimit });
+      }
+      return alerts;
+    }
+    function setToast(message) {
+      const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+    function render() {
+      document.documentElement.lang = 'vi';
+      $('monthPicker').value = state.month;
+      $('walletPicker').value = state.wallet;
+      $('lockNote').hidden = !monthPast();
+      for (const tab of document.querySelectorAll('.tab')) tab.classList.toggle('active', tab.dataset.tab === state.tab);
+      for (const view of document.querySelectorAll('.view')) view.classList.toggle('active', view.id === `view-${state.tab}`);
+      const data = allMonthData();
+      renderSummary(data); renderWork(data); renderExpenses(data); renderBudgets(data); renderAlerts(data); renderFormState();
+    }
+    function renderSummary(data) {
+      const income = totalIncome(data), spent = totalSpent(data), remaining = income - spent;
+      $('summaryGrid').innerHTML = `
+        <article class="summary-card"><div class="summary-label">Tổng lương tháng</div><div class="summary-value">${money(income, true)}</div><div class="summary-foot">${data.work.length} ca làm · ${esc(monthLabel(state.month))}</div></article>
+        <article class="summary-card"><div class="summary-label">Đã chi trong tháng</div><div class="summary-value">${money(spent, true)}</div><div class="summary-foot">${data.expenses.length} khoản chi đã ghi</div></article>
+        <article class="summary-card"><div class="summary-label">Lương còn lại sau khi chi</div><div class="summary-value" style="color:${remaining < 0 ? 'var(--red)' : 'var(--green)'}">${money(remaining, true)}</div><div class="summary-foot">${remaining < 0 ? 'Chi tiêu đang cao hơn tổng lương' : 'Theo các khoản đã ghi nhận'}</div></article>`;
+    }
+    function renderFormState() {
+      const canEdit = editable();
+      for (const form of document.querySelectorAll('form')) for (const control of form.elements) control.disabled = !canEdit;
+      for (const id of ['newCategoryName', 'addCategory', 'saveMonthBudgets', 'saveDefaultBudgets']) $(id).disabled = !canEdit;
+      $('workDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
+      $('expenseDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
+      $('workDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
+      $('workDate').min = `${state.month}-01`;
+      $('expenseDate').min = `${state.month}-01`;
+      $('expenseDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
+      $('workAmountLabel').textContent = `Tiền lương ca (${state.wallet})`;
+      $('expenseCategory').innerHTML = state.categories.map(cat => `<option value="${esc(cat.id)}">${esc(cat.name)}</option>`).join('');
+    }
+    function emptyMarkup(text) { return `<div class="empty"><div class="empty-mark">· · ·</div>${esc(text)}</div>`; }
+    function deleteButton(type, id) { return editable() ? `<button class="small-action" type="button" aria-label="Xóa" title="Xóa" data-delete="${type}" data-id="${esc(id)}">${icons.trash}</button>` : ''; }
+    function renderWork(data) {
+      $('calendarTitle').textContent = `Lịch làm · ${monthLabel(state.month)}`;
+      const [year, month] = state.month.split('-').map(Number);
+      const first = new Date(year, month - 1, 1);
+      const startOffset = (first.getDay() + 6) % 7;
+      const totalDays = new Date(year, month, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const day = i - startOffset + 1;
+        const inMonth = day >= 1 && day <= totalDays;
+        const displayDay = day < 1 ? new Date(year, month - 1, day).getDate() : day > totalDays ? new Date(year, month, day - totalDays).getDate() : day;
+        const key = inMonth ? `${state.month}-${String(day).padStart(2, '0')}` : '';
+        const dailyIncome = inMonth ? data.work.filter(item => item.date === key).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
+        const isToday = key === TODAY_KEY;
+        cells.push(`<div class="day-cell ${inMonth ? '' : 'outside'} ${isToday ? 'today' : ''}"><div class="day-number">${isToday ? `<strong>${displayDay}</strong>` : `<span>${displayDay}</span>`}${dailyIncome ? '<i class="day-dot"></i>' : ''}</div>${dailyIncome ? `<div class="day-amount">${money(dailyIncome, true)}</div>` : ''}</div>`);
+      }
+      $('calendar').innerHTML = cells.join('');
+      const work = [...data.work].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      $('workCount').textContent = `${work.length} ca · ${money(totalIncome(data))}`;
+      $('workList').innerHTML = work.length ? work.map(item => `<div class="record-row"><div class="record-icon">↗</div><div class="record-main"><div class="record-name">${esc(item.title)}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}${item.hours ? ` · ${esc(item.hours)} giờ` : ''}</div></div><div class="record-amount income">+${money(item.amount)}</div><div class="record-actions">${deleteButton('work', item.id)}</div></div>`).join('') : emptyMarkup('Chưa có ca làm trong tháng này. Thêm ca đầu tiên để bắt đầu tính tổng lương.');
+    }
+    function renderExpenses(data) {
+      const expenses = [...data.expenses].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      $('expenseCount').textContent = `${expenses.length} khoản · ${money(totalSpent(data))}`;
+      $('expenseList').innerHTML = expenses.length ? expenses.map(item => {
+        const category = state.categories.find(c => c.id === item.categoryId)?.name || 'Mục đã xóa';
+        return `<div class="record-row"><div class="record-icon expense">↘</div><div class="record-main"><div class="record-name">${esc(category)}${item.note ? ` · ${esc(item.note)}` : ''}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</div></div><div class="record-amount">−${money(item.amount)}</div><div class="record-actions">${deleteButton('expense', item.id)}</div></div>`;
+      }).join('') : emptyMarkup('Chưa có khoản chi nào trong tháng này.');
+      const maxSpend = Math.max(1, ...state.categories.map(cat => spentByCategory(cat.id, data)));
+      const rows = state.categories.map(cat => ({ cat, spent: spentByCategory(cat.id, data) })).filter(row => row.spent > 0).sort((a, b) => b.spent - a.spent);
+      $('breakdown').innerHTML = rows.length ? rows.map(({ cat, spent }) => `<div class="breakdown-row"><div class="breakdown-label">${esc(cat.name)}</div><div class="breakdown-value">${money(spent)}</div><div class="bar"><span style="width:${Math.min(100, spent / maxSpend * 100)}%"></span></div></div>`).join('') : emptyMarkup('Các mục chi sẽ xuất hiện ở đây sau khi bạn ghi khoản đầu tiên.');
+    }
+    function draftConfig(catId) {
+      const cfg = getBudget(catId);
+      return { mode: cfg.mode, value: cfg.value };
+    }
+    function renderBudgetBaseSummary(data, draft = null) {
+      const salary = totalIncome(data);
+      const fixed = fixedBudgetTotal(data, draft);
+      const unboundedRemainder = salary - fixed;
+      const available = Math.max(0, unboundedRemainder);
+      $('budgetBaseSummary').innerHTML = `
+        <article class="summary-card"><div class="summary-label">Tổng lương tháng</div><div class="summary-value">${money(salary, true)}</div><div class="summary-foot">Từ các ca làm trong Lịch làm</div></article>
+        <article class="summary-card"><div class="summary-label">Tổng cố định đã trừ</div><div class="summary-value">${money(fixed, true)}</div><div class="summary-foot">Tổng ngân sách của mọi mục cố định</div></article>
+        <article class="summary-card"><div class="summary-label">Số tiền còn lại để chia %</div><div class="summary-value" style="color:${unboundedRemainder < 0 ? 'var(--red)' : 'var(--green)'}">${money(available, true)}</div><div class="summary-foot">${unboundedRemainder < 0 ? `Khoản cố định vượt lương ${money(-unboundedRemainder)}; ngân sách % tính trên 0.` : 'Tổng lương trừ toàn bộ ngân sách cố định'}</div></article>`;
+    }
+    function renderBudgets(data) {
+      renderBudgetBaseSummary(data);
+      $('budgetList').innerHTML = state.categories.map(cat => {
+        const cfg = getBudget(cat.id, data), spent = spentByCategory(cat.id, data), daily = monthDaysLeft() ? cfg.budget / monthDaysLeft() : 0;
+        const pct = cfg.budget > 0 ? spent / cfg.budget * 100 : spent > 0 ? Infinity : 0;
+        const over = spent > cfg.budget;
+        const percentLabel = Number.isFinite(pct) ? `${Math.round(pct)}%` : (spent ? '∞%' : '0%');
+        const width = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : (spent ? 100 : 0);
+        const configControl = editable() ? `<div class="budget-edit"><select class="budget-mode" data-budget-mode="${esc(cat.id)}" aria-label="Kiểu ngân sách ${esc(cat.name)}"><option value="fixed" ${cfg.mode === 'fixed' ? 'selected' : ''}>Cố định</option><option value="percent" ${cfg.mode === 'percent' ? 'selected' : ''}>Theo %</option></select><input class="budget-input" data-budget-value="${esc(cat.id)}" type="number" min="0" step="${cfg.mode === 'percent' ? '0.1' : '1'}" value="${esc(cfg.value)}" aria-label="${cfg.mode === 'percent' ? 'Tỷ lệ phần trăm' : 'Ngân sách cố định'} ${esc(cat.name)}"><span style="font-size:10px;color:var(--muted)">${cfg.mode === 'percent' ? '%' : state.wallet}</span></div>` : `<div class="budget-value">${cfg.mode === 'percent' ? `${cfg.value}%` : money(cfg.value)}</div>`;
+        return `<div class="budget-row" data-budget-row="${esc(cat.id)}"><div class="budget-category">${esc(cat.name)}</div><div class="budget-cell">${configControl}</div><div class="budget-cell"><div class="budget-value" data-budget-total>${money(cfg.budget)}</div><div class="budget-detail" data-budget-remaining>Đã chi ${money(spent)} · Còn ${money(cfg.budget - spent)}</div><div class="budget-progress"><span data-budget-progress class="${over ? 'over' : ''}" style="width:${width}%"></span></div></div><div class="budget-cell"><div class="budget-daily" data-budget-daily>${money(daily)}</div><div class="budget-detail">mỗi ngày · ${monthDaysLeft()} ngày còn lại</div></div><div class="budget-percent ${over ? 'over' : ''}" data-budget-used>${percentLabel}</div></div>`;
+      }).join('');
+      const editableMonth = editable();
+      $('saveMonthBudgets').disabled = !editableMonth;
+      $('saveDefaultBudgets').disabled = !editableMonth;
+    }
+    function refreshBudgetPreview() {
+      const data = allMonthData();
+      const draft = readBudgetDraft();
+      renderBudgetBaseSummary(data, draft);
+      for (const cat of state.categories) {
+        const row = document.querySelector(`[data-budget-row="${CSS.escape(cat.id)}"]`);
+        if (!row) continue;
+        const cfg = getBudget(cat.id, data, draft);
+        const spent = spentByCategory(cat.id, data);
+        const daily = monthDaysLeft() ? cfg.budget / monthDaysLeft() : 0;
+        const pct = cfg.budget > 0 ? spent / cfg.budget * 100 : spent > 0 ? Infinity : 0;
+        const over = spent > cfg.budget;
+        row.querySelector('[data-budget-total]').textContent = money(cfg.budget);
+        row.querySelector('[data-budget-remaining]').textContent = `Đã chi ${money(spent)} · Còn ${money(cfg.budget - spent)}`;
+        row.querySelector('[data-budget-daily]').textContent = money(daily);
+        const progress = row.querySelector('[data-budget-progress]');
+        progress.style.width = `${Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : (spent ? 100 : 0)}%`;
+        progress.classList.toggle('over', over);
+        const percent = row.querySelector('[data-budget-used]');
+        percent.textContent = Number.isFinite(pct) ? `${Math.round(pct)}%` : (spent ? '∞%' : '0%');
+        percent.classList.toggle('over', over);
+      }
+    }
+    function renderAlerts(data) {
+      const alerts = alertsFor(data);
+      const count = alerts.length;
+      $('bellBadge').hidden = !count; $('bellBadge').textContent = count > 99 ? '99+' : String(count);
+      $('tabAlertCount').hidden = !count; $('tabAlertCount').textContent = count > 99 ? '99+' : String(count);
+      $('alertList').innerHTML = count ? alerts.map(alert => {
+        const daily = alert.type === 'day';
+        const label = daily ? 'giới hạn ngày' : 'ngân sách tháng';
+        const detail = daily ? `Hôm nay đã chi ${money(alert.spent)}, vượt ${money(alert.over)} so với giới hạn ${money(alert.limit)}.` : `Đã chi ${money(alert.spent)}, vượt ${money(alert.over)} so với ngân sách tháng ${money(alert.limit)}.`;
+        return `<article class="alert-item"><div class="alert-symbol">${icons.warning}</div><div><div class="alert-title">${esc(alert.category)} đã vượt ${label}</div><div class="alert-copy">${detail}</div></div></article>`;
+      }).join('') : `<div class="empty"><div class="empty-mark">✓</div>Chưa có mục nào vượt 100% giới hạn trong ${esc(monthLabel(state.month))}.</div>`;
+    }
+    function safeDateInMonth(date) { return typeof date === 'string' && date.startsWith(`${state.month}-`) && /^\d{4}-\d{2}-\d{2}$/.test(date); }
+    $('monthPicker').addEventListener('change', event => { if (/^\d{4}-\d{2}$/.test(event.target.value)) { state.month = event.target.value; persist(); render(); } });
+    $('walletPicker').addEventListener('change', event => { state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; persist(); render(); });
+    document.querySelector('.tabs').addEventListener('click', event => {
+      const button = event.target.closest('[data-tab]'); if (!button) return;
+      state.tab = button.dataset.tab; persist(); render();
+    });
+    $('bellButton').addEventListener('click', () => { state.tab = 'alerts'; persist(); render(); });
+    $('workForm').addEventListener('submit', event => {
+      event.preventDefault(); if (!editable()) return;
+      const date = $('workDate').value, title = $('workTitle').value.trim(), amount = Number($('workAmount').value), hours = Number($('workHours').value) || 0;
+      if (!safeDateInMonth(date) || !title || !(amount > 0)) return setToast('Nhập ngày trong tháng, tên ca và số lương hợp lệ.');
+      const data = monthData(true); data.work.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, title, amount, hours, createdAt: new Date().toISOString() });
+      persist(); event.target.reset(); $('workDate').value = state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`; render(); setToast('Đã thêm ca làm.');
+    });
+    $('expenseForm').addEventListener('submit', event => {
+      event.preventDefault(); if (!editable()) return;
+      const date = $('expenseDate').value, categoryId = $('expenseCategory').value, amount = Number($('expenseAmount').value), note = $('expenseNote').value.trim();
+      if (!safeDateInMonth(date) || !(amount > 0) || !state.categories.some(cat => cat.id === categoryId)) return setToast('Kiểm tra ngày, mục chi và số tiền.');
+      const data = monthData(true); data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, note, createdAt: new Date().toISOString() });
+      persist(); event.target.reset(); $('expenseDate').value = state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`; render(); setToast('Đã ghi khoản chi.');
+    });
+    $('budgetList').addEventListener('change', event => {
+      const modeId = event.target.dataset.budgetMode;
+      if (modeId) {
+        const input = document.querySelector(`[data-budget-value="${CSS.escape(modeId)}"]`);
+        if (input) {
+          input.step = event.target.value === 'percent' ? '0.1' : '1';
+          input.value = '0';
+          const suffix = input.parentElement.querySelector('span');
+          if (suffix) suffix.textContent = event.target.value === 'percent' ? '%' : state.wallet;
+        }
+        refreshBudgetPreview();
+      }
+    });
+    $('budgetList').addEventListener('input', event => {
+      if (event.target.matches('[data-budget-value]')) refreshBudgetPreview();
+    });
+    function readBudgetDraft() {
+      const draft = {};
+      for (const cat of state.categories) {
+        const mode = document.querySelector(`[data-budget-mode="${CSS.escape(cat.id)}"]`)?.value || getBudget(cat.id).mode;
+        let value = Number(document.querySelector(`[data-budget-value="${CSS.escape(cat.id)}"]`)?.value);
+        if (!Number.isFinite(value) || value < 0) value = 0;
+        if (mode === 'fixed') value = Math.round(value);
+        draft[cat.id] = { mode, value };
+      }
+      return draft;
+    }
+    $('saveMonthBudgets').addEventListener('click', () => {
+      if (!editable()) return;
+      const data = monthData(true); data.budgets = readBudgetDraft(); persist(); render(); setToast('Đã lưu ngân sách tháng này.');
+    });
+    $('saveDefaultBudgets').addEventListener('click', () => {
+      if (!editable()) return;
+      const draft = readBudgetDraft(); state.standards[state.wallet] = { ...state.standards[state.wallet], ...draft };
+      const data = monthData(true); data.budgets = clone(state.standards[state.wallet]); persist(); render(); setToast('Đã cập nhật ngân sách mặc định cho các tháng mới.');
+    });
+    $('addCategory').addEventListener('click', () => {
+      if (!editable()) return;
+      const input = $('newCategoryName'), name = input.value.trim();
+      if (!name) return setToast('Nhập tên mục chi mới.');
+      if (state.categories.some(cat => cat.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return setToast('Mục chi này đã có rồi.');
+      const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+      state.categories.push({ id, name });
+      for (const wallet of ['KRW', 'VND']) state.standards[wallet][id] = { mode: 'fixed', value: 0 };
+      persist(); render(); setToast('Đã thêm mục chi mới.');
+    });
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-delete]'); if (!button || !editable()) return;
+      pendingDelete = { type: button.dataset.delete, id: button.dataset.id };
+      $('confirmCopy').textContent = pendingDelete.type === 'work' ? 'Ca làm này sẽ bị xóa khỏi lịch và tổng lương tháng được tính lại.' : 'Khoản chi này sẽ bị xóa khỏi danh sách và tổng chi tháng được tính lại.';
+      $('confirmModal').classList.add('open'); $('confirmDelete').focus();
+    });
+    function closeModal() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
+    $('cancelDelete').addEventListener('click', closeModal);
+    $('confirmModal').addEventListener('click', event => { if (event.target === $('confirmModal')) closeModal(); });
+    $('confirmDelete').addEventListener('click', () => {
+      if (!pendingDelete || !editable()) return closeModal();
+      const data = monthData(true);
+      if (pendingDelete.type === 'work') data.work = data.work.filter(item => item.id !== pendingDelete.id);
+      else data.expenses = data.expenses.filter(item => item.id !== pendingDelete.id);
+      persist(); closeModal(); render(); setToast('Đã xóa.');
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('confirmModal').classList.contains('open')) closeModal(); });
+    render();
+  })();
+  </script>
+</body>
+</html>
