@@ -250,8 +250,7 @@
     .day-cell.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 1px #8ea9ef; }
     .today-number { display: inline-grid; width: 21px; height: 21px; place-items: center; background: var(--blue); color: white; border-radius: 50%; }
     .day-amount { display: block; font-size: 9px; white-space: nowrap; }
-    .selected-day-panel { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
-    .selected-day-title { font-weight: 730; font-size: 13px; margin-bottom: 9px; }
+    .selected-day-title { font-weight: 730; font-size: 16px; margin: 0 0 14px !important; }
     .shift-picker { display: flex; flex-wrap: wrap; gap: 7px; }
     .shift-choice { border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); padding: 8px 11px; font-size: 12px; }
     .shift-choice.active { background: var(--blue-soft); border-color: #a6baf0; color: var(--blue); }
@@ -285,6 +284,13 @@
     .budget-edit-form { display: flex; gap: 8px; margin-top: 16px; }
     .budget-edit-form select, .budget-edit-form input { height: 40px; flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; background: white; }
     .modal-actions-wrap { flex-wrap: wrap; }
+    .work-modal { z-index: 10; }
+    #confirmModal { z-index: 12; }
+    .work-modal .modal { width: min(390px, 100%); }
+    .work-modal .shift-picker { margin-bottom: 12px; }
+    .work-modal .hour-entry { margin: 0; }
+    .work-modal .record-list { margin-top: 10px; }
+    .work-modal .modal-actions { margin-top: 18px; }
     @media (max-width: 800px) {
       .shift-form, .expense-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .shift-form .btn, .expense-form .btn { grid-column: 1 / -1; }
@@ -358,15 +364,6 @@
         <div class="work-total" id="workTotal">Tổng lương tháng: 0 ₩</div>
         <div class="calendar-head"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span><span>Thứ 7</span><span>Chủ nhật</span></div>
         <div id="calendar" class="calendar"></div>
-        <div id="selectedWorkPanel" class="selected-day-panel" hidden>
-          <div class="selected-day-title" id="selectedDayTitle"></div>
-          <div id="dayShiftPicker" class="shift-picker"></div>
-          <div id="hourEntry" class="hour-entry" hidden>
-            <div class="field"><label for="workHours">Số giờ</label><input id="workHours" type="number" min="0.25" step="0.25" inputmode="decimal" placeholder="8"></div>
-            <div class="calculated-pay" id="calculatedPay"></div>
-          </div>
-          <div id="dayWorkList" class="record-list"></div>
-        </div>
       </div>
     </section>
 
@@ -412,6 +409,19 @@
       </div>
     </section>
   </main>
+
+  <div id="workModal" class="modal-backdrop work-modal" role="dialog" aria-modal="true" aria-labelledby="selectedDayTitle">
+    <div class="modal">
+      <h2 id="selectedDayTitle" class="selected-day-title"></h2>
+      <div id="dayShiftPicker" class="shift-picker"></div>
+      <div id="hourEntry" class="hour-entry">
+        <div class="field"><label for="workHours">Số giờ</label><input id="workHours" type="number" min="0.25" step="0.25" inputmode="decimal" placeholder="8" required></div>
+        <div class="calculated-pay" id="calculatedPay"></div>
+      </div>
+      <div id="dayWorkList" class="record-list"></div>
+      <div class="modal-actions"><button id="closeWorkModal" class="btn btn-outline" type="button">Đóng</button><button id="saveWorkHours" class="btn btn-primary" type="button">Lưu</button></div>
+    </div>
+  </div>
 
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal"><h2 id="confirmTitle">Xác nhận xóa</h2><p id="confirmCopy">Bạn có chắc muốn xóa khoản này?</p><div class="modal-actions"><button id="cancelDelete" class="btn btn-secondary" type="button">Hủy</button><button id="confirmDelete" class="btn btn-primary" type="button" style="background:var(--red)">Xóa</button></div></div>
@@ -593,14 +603,15 @@
       cells.push(`<button type="button" class="day-cell ${inside ? '' : 'outside'} ${todayCell ? 'today' : ''} ${selected ? 'selected' : ''}" data-work-date="${key}" ${inside ? '' : 'disabled'}>${todayCell ? `<strong class="day-number today-number">${shown}</strong>` : `<span class="day-number">${shown}</span>`}${dayTotal ? `<span class="day-amount">${money(dayTotal)}</span>` : ''}</button>`);
     }
     $('calendar').innerHTML = cells.join('');
-    $('selectedWorkPanel').hidden = !selectedWorkDate;
+    $('workModal').classList.toggle('open', Boolean(selectedWorkDate));
     if (!selectedWorkDate) return;
     $('selectedDayTitle').textContent = formatDate(selectedWorkDate, { weekday: 'long', day: 'numeric', month: 'long' });
     const dayShifts = data.work.filter(item => item.date === selectedWorkDate);
     $('dayWorkList').innerHTML = dayShifts.map(item => `<div class="day-work-row"><span>${esc(item.title)}${item.hours ? ` · ${esc(item.hours)} giờ` : ''}</span><strong>${money(item.amount)}</strong>${deleteButton('work', item.id)}</div>`).join('');
     const selectedShift = shifts.find(shift => shift.id === selectedShiftId);
-    $('dayShiftPicker').innerHTML = editable() ? (shifts.length ? shifts.map(shift => `<button type="button" class="shift-choice ${shift.id === selectedShiftId ? 'active' : ''}" data-pick-shift="${esc(shift.id)}">${esc(shift.name)}</button>`).join('') : '<span class="quiet-empty">Chưa có ca</span>') : '';
-    $('hourEntry').hidden = !selectedShift;
+    $('dayShiftPicker').innerHTML = shifts.length ? shifts.map(shift => `<button type="button" class="shift-choice ${shift.id === selectedShiftId ? 'active' : ''}" data-pick-shift="${esc(shift.id)}" ${editable() ? '' : 'disabled'}>${esc(shift.name)}</button>`).join('') : '<span class="quiet-empty">Chưa có ca</span>';
+    $('workHours').disabled = !selectedShift || !editable();
+    $('saveWorkHours').disabled = !selectedShift || !editable();
     if (selectedShift) {
       const existing = dayShifts.find(item => item.shiftId === selectedShift.id);
       $('workHours').value = existing?.hours ?? '';
@@ -609,6 +620,11 @@
       $('workHours').value = '';
       $('calculatedPay').textContent = '';
     }
+  }
+  function closeWorkModal() {
+    selectedWorkDate = null;
+    selectedShiftId = null;
+    $('workModal').classList.remove('open');
   }
   function updateCalculatedPay() {
     const shift = (state.shifts[state.wallet] || []).find(item => item.id === selectedShiftId);
@@ -745,8 +761,9 @@
     selectedShiftId = button.dataset.pickShift; renderWork(allMonthData()); $('workHours').focus();
   });
   $('workHours').addEventListener('input', updateCalculatedPay);
-  $('workHours').addEventListener('change', () => {
+  $('saveWorkHours').addEventListener('click', () => {
     if (!editable() || !selectedWorkDate || !selectedShiftId) return;
+    if (!$('workHours').reportValidity()) return;
     const hours = Number($('workHours').value);
     const shift = state.shifts[state.wallet].find(item => item.id === selectedShiftId);
     if (!shift || !(hours > 0)) return;
@@ -755,7 +772,11 @@
     const record = { date: selectedWorkDate, shiftId: shift.id, title: shift.name, hours, rate: shift.rate, amount: hours * shift.rate };
     if (existing) Object.assign(existing, record);
     else data.work.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, ...record, createdAt: new Date().toISOString() });
-    selectedShiftId = null; persist(); render();
+    closeWorkModal(); persist(); render();
+  });
+  $('closeWorkModal').addEventListener('click', () => { closeWorkModal(); render(); });
+  $('workModal').addEventListener('click', event => {
+    if (event.target === $('workModal')) { closeWorkModal(); render(); }
   });
   $('expenseForm').addEventListener('submit', event => {
     event.preventDefault(); if (!editable()) return;
@@ -843,7 +864,10 @@
     persist(); closeDelete(); render();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { closeDelete(); closeBudgetEditor(); $('notificationPanel').hidden = true; }
+    if (event.key === 'Escape') {
+      closeDelete(); closeBudgetEditor(); $('notificationPanel').hidden = true;
+      if ($('workModal').classList.contains('open')) { closeWorkModal(); render(); }
+    }
   });
   render();
 })();
