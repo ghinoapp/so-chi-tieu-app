@@ -212,6 +212,83 @@
       .inline-add { width: 100%; }
       .inline-add input { flex: 1; width: auto; }
     }
+    /* Compact, touch-friendly views */
+    .shell { padding-top: 24px; }
+    .topbar { margin-bottom: 16px; }
+    .tabs { margin-bottom: 16px; }
+    .lock-note { padding: 8px 11px; font-size: 12px; margin: -4px 0 12px; }
+    .panel { padding: 16px; margin-bottom: 12px; box-shadow: none; border-radius: 14px; }
+    .shift-form { grid-template-columns: 1fr 1fr auto; }
+    .expense-form { grid-template-columns: 1fr 1.2fr .9fr auto; }
+    .shift-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+    .shift-chip { display: flex; gap: 5px; align-items: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 9px; color: #465268; font-size: 11px; }
+    .shift-chip .small-action { width: 20px; height: 20px; font-size: 16px; }
+    .work-total { font-size: 14px; font-weight: 750; margin-bottom: 13px; }
+    .day-cell { appearance: none; text-align: left; font: inherit; color: var(--ink); border-left: 0; border-top: 0; cursor: pointer; }
+    .day-cell:disabled { opacity: 1; cursor: default; }
+    .day-cell.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 1px #8ea9ef; }
+    .today-number { display: inline-grid; width: 21px; height: 21px; place-items: center; background: var(--blue); color: white; border-radius: 50%; }
+    .day-amount { display: block; font-size: 9px; white-space: nowrap; }
+    .selected-day-panel { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+    .selected-day-title { font-weight: 730; font-size: 13px; margin-bottom: 9px; }
+    .shift-picker { display: flex; flex-wrap: wrap; gap: 7px; }
+    .shift-choice { border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); padding: 8px 11px; font-size: 12px; }
+    .shift-choice.active { background: var(--blue-soft); border-color: #a6baf0; color: var(--blue); }
+    .hour-entry { display: flex; align-items: end; gap: 12px; margin-top: 11px; max-width: 320px; }
+    .hour-entry .field { flex: 0 0 115px; }
+    .calculated-pay { font-size: 15px; font-weight: 760; padding: 10px 0; }
+    .day-work-row { display: flex; align-items: center; gap: 9px; border-top: 1px solid #edf0f4; padding: 8px 0; font-size: 11px; }
+    .day-work-row span { flex: 1; }
+    .day-work-row strong { white-space: nowrap; }
+    .expense-entry { display: grid; grid-template-columns: 76px 1fr auto auto; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px solid #edf0f4; font-size: 12px; }
+    .expense-entry:last-child { border-bottom: 0; }
+    .expense-list-heading { font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .expense-entry > span:first-child { color: var(--muted); font-size: 11px; }
+    .expense-entry strong { white-space: nowrap; }
+    .expense-entry .small-action { width: 24px; height: 24px; }
+    .quiet-empty { color: var(--muted); font-size: 12px; padding: 7px 0; }
+    .category-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 720; margin-bottom: 9px; }
+    .text-button { border: 0; background: none; color: var(--blue); font-size: 12px; font-weight: 680; padding: 5px; }
+    .budget-category-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .budget-category-button { border: 1px solid var(--line); background: #fff; color: #475368; border-radius: 9px; padding: 8px 10px; font-size: 11px; }
+    .budget-category-button.active { border-color: #a6baf0; background: var(--blue-soft); color: var(--blue); }
+    .budget-detail-panel { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 11px; }
+    .budget-detail-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 9px; }
+    .budget-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .budget-metrics > div { min-width: 0; padding: 9px; background: #f7f8fa; border-radius: 9px; }
+    .budget-metrics span { display: block; color: var(--muted); font-size: 10px; margin-bottom: 5px; }
+    .budget-metrics strong { font-size: 12px; overflow-wrap: anywhere; }
+    .simple-alert { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #edf0f4; padding: 11px 0; font-size: 12px; }
+    .simple-alert:first-child { padding-top: 0; }
+    .simple-alert span { color: var(--red); font-size: 11px; }
+    .budget-edit-form { display: flex; gap: 8px; margin-top: 16px; }
+    .budget-edit-form select, .budget-edit-form input { height: 40px; flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; background: white; }
+    .modal-actions-wrap { flex-wrap: wrap; }
+    @media (max-width: 800px) {
+      .shift-form, .expense-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shift-form .btn, .expense-form .btn { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .shell { padding: 16px 12px calc(24px + env(safe-area-inset-bottom)); }
+      .topbar { flex-direction: row; align-items: center; gap: 9px; }
+      .brand { gap: 8px; }
+      h1 { font-size: 18px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
+      .controls { width: auto; gap: 6px; }
+      .control { height: 38px; padding: 0 7px; font-size: 11px; }
+      input[type="month"] { min-width: 0; width: 132px; }
+      .wallet-select { min-width: 90px; width: 98px; }
+      .tabs { width: 100%; overflow-x: auto; }
+      .panel { padding: 13px; }
+      .shift-form, .expense-form { gap: 8px; }
+      .calendar-head { font-size: 8px; }
+      .day-cell { min-height: 51px; padding: 4px; }
+      .day-amount { font-size: 8px; }
+      .expense-entry { grid-template-columns: 60px 1fr auto auto; gap: 6px; font-size: 11px; }
+      .budget-metrics { gap: 5px; }
+      .budget-metrics > div { padding: 7px 6px; }
+      .budget-metrics strong { font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -219,7 +296,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3m2 0h3m-8 4h3m2 0h3"/></svg></div>
-        <div><h1>Sổ chi tiêu</h1><div class="subtitle">Theo dõi thu nhập và ngân sách của bạn</div></div>
+        <div><h1>Sổ chi tiêu</h1></div>
       </div>
       <div class="controls">
         <input id="monthPicker" class="control" type="month" aria-label="Chọn tháng">
@@ -227,7 +304,6 @@
           <option value="KRW">₩ Won Hàn</option>
           <option value="VND">₫ Việt Nam đồng</option>
         </select>
-        <button class="icon-button" id="bellButton" aria-label="Mở cảnh báo" title="Cảnh báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="bellBadge" class="badge" hidden>0</span></button>
       </div>
     </header>
 
@@ -236,71 +312,55 @@
       <button class="tab" data-tab="expenses">Chi tiêu</button>
       <button class="tab" data-tab="alerts">Thông báo <span class="tab-count" id="tabAlertCount" hidden>0</span></button>
     </nav>
-    <div id="lockNote" class="lock-note" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Tháng đã qua ở chế độ chỉ xem. Không thể thêm, sửa hoặc xóa dữ liệu.</div>
-
-    <section class="summary-grid" id="summaryGrid"></section>
+    <div id="lockNote" class="lock-note" hidden>Tháng cũ · chỉ xem</div>
 
     <section class="view active" id="view-work">
       <div class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Lịch làm trong tháng</h2><div class="panel-subtitle">Thêm các ca làm để tự cộng tổng lương tháng cho ví đang chọn.</div></div></div>
-        <form id="workForm" class="form-grid">
-          <div class="field"><label for="workDate">Ngày làm</label><input id="workDate" type="date" required></div>
-          <div class="field"><label for="workTitle">Ca làm / ghi chú</label><input id="workTitle" type="text" maxlength="70" placeholder="Ví dụ: Ca tối" required></div>
-          <div class="field"><label for="workHours">Số giờ (tùy chọn)</label><input id="workHours" type="number" min="0" step="0.25" placeholder="8"></div>
-          <div class="field"><label id="workAmountLabel" for="workAmount">Tiền lương ca</label><input id="workAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-          <button class="btn btn-primary" type="submit">+ Thêm ca làm</button>
+        <form id="shiftForm" class="form-grid shift-form">
+          <div class="field"><label for="shiftName">Tên ca</label><input id="shiftName" type="text" maxlength="45" placeholder="Ca tối" required></div>
+          <div class="field"><label id="shiftRateLabel" for="shiftRate">Lương 1 giờ</label><input id="shiftRate" type="number" min="1" step="1" inputmode="numeric" placeholder="11.000" required></div>
+          <button class="btn btn-primary" type="submit">+ Thêm ca</button>
         </form>
-        <div class="helper">Nhập tiền lương thực nhận của từng ca. Tổng các ca trong lịch làm là tổng lương tháng dùng để tính ngân sách theo %.</div>
+        <div id="shiftList" class="shift-list"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div><h2 class="panel-title" id="calendarTitle">Lịch tháng</h2><div class="panel-subtitle">Ngày có ca làm được đánh dấu kèm tổng lương trong ngày.</div></div></div>
+        <div class="work-total" id="workTotal">Tổng lương tháng: 0 ₩</div>
         <div class="calendar-head"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span><span>Thứ 7</span><span>Chủ nhật</span></div>
         <div id="calendar" class="calendar"></div>
-        <div class="list-head"><h3 class="section-title">Các ca làm</h3><span class="list-count" id="workCount"></span></div>
-        <div id="workList" class="record-list"></div>
+        <div id="selectedWorkPanel" class="selected-day-panel" hidden>
+          <div class="selected-day-title" id="selectedDayTitle"></div>
+          <div id="dayShiftPicker" class="shift-picker"></div>
+          <div id="hourEntry" class="hour-entry" hidden>
+            <div class="field"><label for="workHours">Số giờ</label><input id="workHours" type="number" min="0.25" step="0.25" inputmode="decimal" placeholder="8"></div>
+            <div class="calculated-pay" id="calculatedPay"></div>
+          </div>
+          <div id="dayWorkList" class="record-list"></div>
+        </div>
       </div>
     </section>
 
     <section class="view" id="view-expenses">
       <div class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Ghi tiền vào hoặc tiền ra</h2><div class="panel-subtitle">Chọn loại giao dịch, ví, ngày và mục chi để lưu vào tháng đang xem.</div></div></div>
-        <form id="transactionForm" class="form-grid">
-          <div class="field"><label for="transactionType">Loại giao dịch</label><select id="transactionType"><option value="expense">Tiền ra</option><option value="income">Tiền vào thêm</option></select></div>
-          <div class="field"><label for="transactionWallet">Ví / tiền tệ</label><select id="transactionWallet"><option value="KRW">₩ Won Hàn</option><option value="VND">₫ Việt Nam đồng</option></select></div>
-          <div class="field"><label for="transactionDate">Ngày</label><input id="transactionDate" type="date" required></div>
-          <div class="field" id="expenseCategoryField"><label for="expenseCategory">Mục chi</label><select id="expenseCategory" required></select></div>
-          <div class="field"><label for="transactionAmount">Số tiền</label><input id="transactionAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-          <div class="field"><label for="transactionNote">Nội dung</label><input id="transactionNote" type="text" maxlength="70" placeholder="Ví dụ: Ăn trưa, tiền thưởng…"></div>
-          <button class="btn btn-primary" type="submit">+ Thêm giao dịch</button>
+        <form id="expenseForm" class="form-grid expense-form">
+          <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+          <div class="field"><label for="expenseCategory">Mục</label><select id="expenseCategory" required></select></div>
+          <div class="field"><label for="expenseDate">Ngày</label><input id="expenseDate" type="date" required></div>
+          <button class="btn btn-primary" type="submit">Thêm</button>
         </form>
-        <div class="helper">Tiền vào thêm được ghi nhận vào số dư. Tổng lương dùng để tính ngân sách % vẫn chỉ lấy từ Lịch làm.</div>
       </div>
-      <div class="expense-layout">
-        <div class="panel">
-          <div class="list-head" style="margin-top:0"><h2 class="panel-title">Giao dịch trong tháng</h2><span class="list-count" id="transactionCount"></span></div>
-          <div id="transactionList" class="record-list"></div>
-        </div>
-        <aside class="panel">
-          <div class="panel-head"><div><h2 class="panel-title">Theo mục chi</h2><div class="panel-subtitle">Tổng đã chi trong tháng này.</div></div></div>
-          <div class="category-breakdown" id="breakdown"></div>
-        </aside>
+      <div class="panel expense-records">
+        <div class="expense-list-heading">Đã nhập</div>
+        <div id="transactionList" class="record-list"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Ngân sách tháng</h2><div class="panel-subtitle">Khoản cố định được trừ trước; ngân sách theo % tính trên phần lương còn lại.</div></div>
-          <div class="inline-add"><input id="newCategoryName" type="text" maxlength="45" placeholder="Tên mục chi mới"><button id="addCategory" class="btn btn-outline" type="button">+ Thêm mục</button></div>
-        </div>
-        <div class="budget-base-grid" id="budgetBaseSummary"></div>
-        <div class="budget-headings"><span>Mục chi</span><span>Kiểu / giá trị</span><span>Ngân sách / đã chi</span><span>Giới hạn mỗi ngày</span><span>Đã dùng</span></div>
-        <div id="budgetList" class="budget-list"></div>
-        <div class="budget-actions"><button id="saveMonthBudgets" class="btn btn-primary" type="button">Lưu ngân sách tháng này</button><button id="saveDefaultBudgets" class="btn btn-outline" type="button">Lưu làm mặc định cho tháng mới</button></div>
-        <div class="budget-note">Cài đặt mặc định được dùng cho các tháng chưa có ngân sách riêng. Bạn có thể lưu thay đổi chỉ cho tháng đang xem, hoặc cập nhật mặc định áp dụng cho các tháng mới. Ngân sách theo % = tỷ lệ × số tiền còn lại sau khi trừ tất cả ngân sách cố định; khoản đã chi không làm thay đổi cơ sở tính này.</div>
-        <div class="footnote">Giới hạn mỗi ngày = ngân sách tháng ÷ số ngày còn lại trong tháng, tính cả hôm nay. Khoản “đã chi” lấy theo ngày ghi trên từng khoản chi.</div>
+        <div class="category-head"><span>Mục chi</span><button id="addCategory" class="text-button" type="button">+ Thêm</button></div>
+        <div id="budgetCategoryList" class="budget-category-list"></div>
+        <div id="budgetDetail" class="budget-detail-panel" hidden></div>
       </div>
     </section>
 
     <section class="view" id="view-alerts">
       <div class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Cảnh báo trong tháng</h2><div class="panel-subtitle">Chỉ liệt kê khi chi vượt 100% giới hạn ngày hoặc giới hạn tháng. Cảnh báo chỉ hiển thị trong trang này.</div></div></div>
         <div id="alertList" class="alert-list"></div>
       </div>
     </section>
@@ -309,369 +369,353 @@
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal"><h2 id="confirmTitle">Xác nhận xóa</h2><p id="confirmCopy">Bạn có chắc muốn xóa khoản này?</p><div class="modal-actions"><button id="cancelDelete" class="btn btn-secondary" type="button">Hủy</button><button id="confirmDelete" class="btn btn-primary" type="button" style="background:var(--red)">Xóa</button></div></div>
   </div>
+  <div id="budgetEditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="budgetEditTitle">
+    <div class="modal"><h2 id="budgetEditTitle">Ngân sách</h2><div class="budget-edit-form"><select id="budgetEditMode" aria-label="Kiểu ngân sách"><option value="fixed">Cố định</option><option value="percent">Theo %</option></select><input id="budgetEditValue" type="number" min="0" step="1" inputmode="decimal" aria-label="Giá trị ngân sách"></div><div class="modal-actions modal-actions-wrap"><button id="saveMonthBudgets" class="btn btn-primary" type="button">Lưu tháng</button><button id="saveDefaultBudgets" class="btn btn-outline" type="button">Lưu mặc định</button><button id="closeBudgetEdit" class="btn btn-quiet" type="button">Đóng</button></div></div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-  (() => {
-    'use strict';
-    const STORAGE_KEY = 'so-chi-tieu.v1';
-    const today = new Date();
-    const TODAY_KEY = dateKey(today);
-    const THIS_MONTH = TODAY_KEY.slice(0, 7);
-    const seedCategories = [
-      ['rent', 'Tiền nhà'], ['utilities', 'Tiền điện/nước/gas'], ['food', 'Tiền ăn'],
-      ['fun', 'Tiền giải trí'], ['transport', 'Tiền đi lại'], ['study', 'Tiền học'], ['debt', 'Trả nợ']
-    ];
-    const icons = {
-      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>',
-      warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 4.3 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5m0 3h.01"/></svg>'
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'so-chi-tieu.v1';
+  const today = new Date();
+  const TODAY_KEY = dateKey(today);
+  const THIS_MONTH = TODAY_KEY.slice(0, 7);
+  const seedCategories = [
+    ['rent', 'Tiền nhà'], ['utilities', 'Tiền điện/nước/gas'], ['food', 'Tiền ăn'],
+    ['fun', 'Tiền giải trí'], ['transport', 'Tiền đi lại'], ['study', 'Tiền học'], ['debt', 'Trả nợ']
+  ];
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const defaultConfig = () => Object.fromEntries(seedCategories.map(([id]) => [id, { mode: 'fixed', value: 0 }]));
+  function freshState() {
+    return {
+      wallet: 'KRW', month: THIS_MONTH, tab: 'work',
+      categories: seedCategories.map(([id, name]) => ({ id, name })),
+      standards: { KRW: defaultConfig(), VND: defaultConfig() },
+      shifts: { KRW: [], VND: [] }, months: {}
     };
-    const clone = value => JSON.parse(JSON.stringify(value));
-    const defaultConfig = () => Object.fromEntries(seedCategories.map(([id]) => [id, { mode: 'fixed', value: 0 }]));
-    function freshState() {
-      return { wallet: 'KRW', month: THIS_MONTH, tab: 'work', categories: seedCategories.map(([id, name]) => ({ id, name })), standards: { KRW: defaultConfig(), VND: defaultConfig() }, months: {} };
-    }
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (!saved || typeof saved !== 'object') return freshState();
-        const result = { ...freshState(), ...saved };
-        if (!Array.isArray(result.categories) || !result.categories.length) result.categories = freshState().categories;
-        result.categories = result.categories.filter(c => c && typeof c.id === 'string' && typeof c.name === 'string');
-        result.standards = result.standards || {};
-        for (const wallet of ['KRW', 'VND']) {
-          const defaults = defaultConfig();
-          for (const cat of result.categories) defaults[cat.id] = result.standards[wallet]?.[cat.id] || { mode: 'fixed', value: 0 };
-          result.standards[wallet] = defaults;
-        }
-        result.months ||= {};
-        result.wallet = result.wallet === 'VND' ? 'VND' : 'KRW';
-        result.month = /^\d{4}-\d{2}$/.test(result.month) ? result.month : THIS_MONTH;
-        result.tab = result.tab === 'budget' ? 'expenses' : (['work', 'expenses', 'alerts'].includes(result.tab) ? result.tab : 'work');
-        return result;
-      } catch (_) { return freshState(); }
-    }
-    let state = loadState();
-    let toastTimer;
-    let pendingDelete = null;
-    const $ = id => document.getElementById(id);
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-    function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
-    function currentWallet() { return state.wallet; }
-    function monthData(create = false) {
-      state.months ||= {};
-      if (!state.months[state.month] && create) state.months[state.month] = {};
-      const byWallet = state.months[state.month] || {};
-      if (!byWallet[state.wallet] && create) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
-      state.months[state.month] = byWallet;
-      if (create && !byWallet[state.wallet]) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
-      const data = byWallet[state.wallet] || { work: [], expenses: [], incomes: [], budgets: null };
-      data.work ||= [];
-      data.expenses ||= [];
-      data.incomes ||= [];
-      return data;
-    }
-    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function money(value, compact = false) {
-      const opts = { style: 'currency', currency: state.wallet, maximumFractionDigits: 0, minimumFractionDigits: 0 };
-      if (compact && Math.abs(value) >= 1000000) return new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(value) + (state.wallet === 'KRW' ? ' ₩' : ' ₫');
-      try { return new Intl.NumberFormat('vi-VN', opts).format(Math.round(Number(value) || 0)); }
-      catch (_) { return `${Math.round(Number(value) || 0).toLocaleString('vi-VN')} ${state.wallet}`; }
-    }
-    function monthLabel(month) {
-      const [year, m] = month.split('-').map(Number);
-      return new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(new Date(year, m - 1, 1));
-    }
-    function formatDate(key, opts = { day: 'numeric', month: 'short' }) {
-      const [y, m, d] = key.split('-').map(Number);
-      return new Intl.DateTimeFormat('vi-VN', opts).format(new Date(y, m - 1, d));
-    }
-    function monthPast() { return state.month < THIS_MONTH; }
-    function editable() { return !monthPast(); }
-    function allMonthData() { return monthData(false); }
-    function totalIncome(data = allMonthData()) { return data.work.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
-    function totalExtraIncome(data = allMonthData()) { return data.incomes.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
-    function totalSpent(data = allMonthData()) { return data.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
-    function spentByCategory(categoryId, data = allMonthData()) { return data.expenses.filter(item => item.categoryId === categoryId).reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
-    function budgetConfig(categoryId, data, draft) {
-      return draft?.[categoryId] || data.budgets?.[categoryId] || state.standards[state.wallet]?.[categoryId] || { mode: 'fixed', value: 0 };
-    }
-    function fixedBudgetTotal(data = allMonthData(), draft = null) {
-      return state.categories.reduce((sum, category) => {
-        const config = budgetConfig(category.id, data, draft);
-        return sum + (config.mode === 'percent' ? 0 : Math.max(0, Number(config.value) || 0));
-      }, 0);
-    }
-    function percentBudgetBase(data = allMonthData(), draft = null) {
-      return Math.max(0, totalIncome(data) - fixedBudgetTotal(data, draft));
-    }
-    function getBudget(categoryId, data = allMonthData(), draft = null) {
-      const config = budgetConfig(categoryId, data, draft);
-      const value = Math.max(0, Number(config.value) || 0);
-      const mode = config.mode === 'percent' ? 'percent' : 'fixed';
-      const budget = mode === 'percent' ? percentBudgetBase(data, draft) * value / 100 : value;
-      return { mode, value, budget };
-    }
-    function monthDaysLeft() {
-      if (state.month < THIS_MONTH) return 0;
-      if (state.month > THIS_MONTH) return new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate();
-      const end = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-      return Math.max(1, end - today.getDate() + 1);
-    }
-    function alertsFor(data = allMonthData()) {
-      const alerts = [];
-      const daysLeft = monthDaysLeft();
-      for (const cat of state.categories) {
-        const cfg = getBudget(cat.id, data);
-        const spent = spentByCategory(cat.id, data);
-        const dailyLimit = daysLeft ? cfg.budget / daysLeft : 0;
-        const todaySpent = data.expenses.filter(item => item.categoryId === cat.id && item.date === TODAY_KEY).reduce((n, item) => n + (Number(item.amount) || 0), 0);
-        if (cfg.budget >= 0 && spent > cfg.budget) alerts.push({ key: `${cat.id}-month`, category: cat.name, type: 'month', spent, limit: cfg.budget, over: spent - cfg.budget });
-        if (state.month === THIS_MONTH && daysLeft && todaySpent > dailyLimit) alerts.push({ key: `${cat.id}-day`, category: cat.name, type: 'day', spent: todaySpent, limit: dailyLimit, over: todaySpent - dailyLimit });
+  }
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved || typeof saved !== 'object') return freshState();
+      const result = { ...freshState(), ...saved };
+      if (!Array.isArray(result.categories) || !result.categories.length) result.categories = freshState().categories;
+      result.categories = result.categories.filter(category => category && typeof category.id === 'string' && typeof category.name === 'string');
+      result.standards ||= {};
+      result.shifts ||= {};
+      for (const wallet of ['KRW', 'VND']) {
+        const config = defaultConfig();
+        for (const category of result.categories) config[category.id] = result.standards[wallet]?.[category.id] || { mode: 'fixed', value: 0 };
+        result.standards[wallet] = config;
+        if (!Array.isArray(result.shifts[wallet])) result.shifts[wallet] = [];
       }
-      return alerts;
+      result.months ||= {};
+      result.wallet = result.wallet === 'VND' ? 'VND' : 'KRW';
+      result.month = /^\d{4}-\d{2}$/.test(result.month) ? result.month : THIS_MONTH;
+      result.tab = result.tab === 'budget' ? 'expenses' : (['work', 'expenses', 'alerts'].includes(result.tab) ? result.tab : 'work');
+      return result;
+    } catch (_) { return freshState(); }
+  }
+  let state = loadState();
+  let selectedWorkDate = null;
+  let selectedShiftId = null;
+  let selectedBudgetCategoryId = null;
+  let editingBudgetCategoryId = null;
+  let pendingDelete = null;
+  let toastTimer;
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+  function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function monthData(create = false) {
+    state.months ||= {};
+    const byWallet = state.months[state.month] || {};
+    if (!byWallet[state.wallet] && create) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
+    state.months[state.month] = byWallet;
+    const data = byWallet[state.wallet] || { work: [], expenses: [], budgets: null };
+    data.work ||= [];
+    data.expenses ||= [];
+    return data;
+  }
+  function allMonthData() { return monthData(false); }
+  function money(value) {
+    try { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: state.wallet, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(Math.round(Number(value) || 0)); }
+    catch (_) { return `${Math.round(Number(value) || 0).toLocaleString('vi-VN')} ${state.wallet}`; }
+  }
+  function formatDate(key, options = { day: '2-digit', month: '2-digit' }) {
+    const [year, month, day] = key.split('-').map(Number);
+    return new Intl.DateTimeFormat('vi-VN', options).format(new Date(year, month - 1, day));
+  }
+  function monthPast() { return state.month < THIS_MONTH; }
+  function editable() { return !monthPast(); }
+  function totalIncome(data = allMonthData()) { return data.work.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+  function totalSpent(data = allMonthData()) { return data.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+  function spentByCategory(categoryId, data = allMonthData()) { return data.expenses.filter(item => item.categoryId === categoryId).reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+  function budgetConfig(categoryId, data = allMonthData()) {
+    return data.budgets?.[categoryId] || state.standards[state.wallet]?.[categoryId] || { mode: 'fixed', value: 0 };
+  }
+  function fixedBudgetTotal(data = allMonthData()) {
+    return state.categories.reduce((sum, category) => {
+      const config = budgetConfig(category.id, data);
+      return sum + (config.mode === 'percent' ? 0 : Math.max(0, Number(config.value) || 0));
+    }, 0);
+  }
+  function percentBudgetBase(data = allMonthData()) { return Math.max(0, totalIncome(data) - fixedBudgetTotal(data)); }
+  function getBudget(categoryId, data = allMonthData()) {
+    const config = budgetConfig(categoryId, data);
+    const value = Math.max(0, Number(config.value) || 0);
+    const mode = config.mode === 'percent' ? 'percent' : 'fixed';
+    return { mode, value, budget: mode === 'percent' ? percentBudgetBase(data) * value / 100 : value };
+  }
+  function monthDaysLeft() {
+    if (state.month < THIS_MONTH) return 0;
+    if (state.month > THIS_MONTH) return new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate();
+    return Math.max(1, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1);
+  }
+  function alertsFor(data = allMonthData()) {
+    const alerts = [];
+    const days = monthDaysLeft();
+    for (const category of state.categories) {
+      const config = getBudget(category.id, data);
+      const spent = spentByCategory(category.id, data);
+      const todaySpent = data.expenses.filter(item => item.categoryId === category.id && item.date === TODAY_KEY).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      if (spent > config.budget) alerts.push({ category: category.name, type: 'tháng' });
+      if (state.month === THIS_MONTH && days && todaySpent > config.budget / days) alerts.push({ category: category.name, type: 'ngày' });
     }
-    function setToast(message) {
-      const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    return alerts;
+  }
+  function setToast(message) {
+    const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+  function deleteButton(type, id) {
+    return editable() ? `<button class="small-action" type="button" aria-label="Xóa" data-delete="${type}" data-id="${esc(id)}">×</button>` : '';
+  }
+  function render() {
+    $('monthPicker').value = state.month;
+    $('walletPicker').value = state.wallet;
+    $('lockNote').hidden = !monthPast();
+    for (const tab of document.querySelectorAll('.tab')) tab.classList.toggle('active', tab.dataset.tab === state.tab);
+    for (const view of document.querySelectorAll('.view')) view.classList.toggle('active', view.id === `view-${state.tab}`);
+    const data = allMonthData();
+    renderWork(data);
+    renderExpenses(data);
+    renderBudgets(data);
+    renderAlerts(data);
+    renderFormState();
+  }
+  function renderFormState() {
+    const canEdit = editable();
+    for (const form of document.querySelectorAll('form')) for (const control of form.elements) control.disabled = !canEdit;
+    $('addCategory').disabled = !canEdit;
+    const lastDay = new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate();
+    $('expenseDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
+    $('expenseDate').min = `${state.month}-01`;
+    $('expenseDate').max = `${state.month}-${String(lastDay).padStart(2, '0')}`;
+    $('shiftRateLabel').textContent = state.wallet === 'KRW' ? 'Lương 1 giờ (won)' : 'Lương 1 giờ (VND)';
+    $('expenseCategory').innerHTML = state.categories.map(category => `<option value="${esc(category.id)}">${esc(category.name)}</option>`).join('');
+  }
+  function renderWork(data) {
+    const shifts = state.shifts[state.wallet] || [];
+    $('workTotal').textContent = `Tổng lương tháng: ${money(totalIncome(data))}`;
+    $('shiftList').innerHTML = shifts.map(shift => `<div class="shift-chip"><span>${esc(shift.name)} · ${money(shift.rate)}/giờ</span>${deleteButton('shift', shift.id)}</div>`).join('');
+    const [year, month] = state.month.split('-').map(Number);
+    const first = new Date(year, month - 1, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const day = i - offset + 1;
+      const inside = day >= 1 && day <= daysInMonth;
+      const shown = day < 1 ? new Date(year, month - 1, day).getDate() : day > daysInMonth ? new Date(year, month, day - daysInMonth).getDate() : day;
+      const key = inside ? `${state.month}-${String(day).padStart(2, '0')}` : '';
+      const dayTotal = inside ? data.work.filter(item => item.date === key).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
+      const selected = key && key === selectedWorkDate;
+      const todayCell = key === TODAY_KEY;
+      cells.push(`<button type="button" class="day-cell ${inside ? '' : 'outside'} ${todayCell ? 'today' : ''} ${selected ? 'selected' : ''}" data-work-date="${key}" ${inside ? '' : 'disabled'}>${todayCell ? `<strong class="day-number today-number">${shown}</strong>` : `<span class="day-number">${shown}</span>`}${dayTotal ? `<span class="day-amount">${money(dayTotal)}</span>` : ''}</button>`);
     }
-    function render() {
-      document.documentElement.lang = 'vi';
-      $('monthPicker').value = state.month;
-      $('walletPicker').value = state.wallet;
-      $('lockNote').hidden = !monthPast();
-      for (const tab of document.querySelectorAll('.tab')) tab.classList.toggle('active', tab.dataset.tab === state.tab);
-      for (const view of document.querySelectorAll('.view')) view.classList.toggle('active', view.id === `view-${state.tab}`);
-      const data = allMonthData();
-      renderSummary(data); renderWork(data); renderTransactions(data); renderBudgets(data); renderAlerts(data); renderFormState();
+    $('calendar').innerHTML = cells.join('');
+    $('selectedWorkPanel').hidden = !selectedWorkDate;
+    if (!selectedWorkDate) return;
+    $('selectedDayTitle').textContent = formatDate(selectedWorkDate, { weekday: 'long', day: 'numeric', month: 'long' });
+    const dayShifts = data.work.filter(item => item.date === selectedWorkDate);
+    $('dayWorkList').innerHTML = dayShifts.map(item => `<div class="day-work-row"><span>${esc(item.title)}${item.hours ? ` · ${esc(item.hours)} giờ` : ''}</span><strong>${money(item.amount)}</strong>${deleteButton('work', item.id)}</div>`).join('');
+    const selectedShift = shifts.find(shift => shift.id === selectedShiftId);
+    $('dayShiftPicker').innerHTML = editable() ? (shifts.length ? shifts.map(shift => `<button type="button" class="shift-choice ${shift.id === selectedShiftId ? 'active' : ''}" data-pick-shift="${esc(shift.id)}">${esc(shift.name)}</button>`).join('') : '<span class="quiet-empty">Chưa có ca</span>') : '';
+    $('hourEntry').hidden = !selectedShift;
+    if (selectedShift) {
+      const existing = dayShifts.find(item => item.shiftId === selectedShift.id);
+      $('workHours').value = existing?.hours ?? '';
+      updateCalculatedPay();
+    } else {
+      $('workHours').value = '';
+      $('calculatedPay').textContent = '';
     }
-    function renderSummary(data) {
-      const salary = totalIncome(data), extraIncome = totalExtraIncome(data), spent = totalSpent(data), remaining = salary + extraIncome - spent;
-      $('summaryGrid').innerHTML = `
-        <article class="summary-card"><div class="summary-label">Tổng lương tháng</div><div class="summary-value">${money(salary, true)}</div><div class="summary-foot">${data.work.length} ca làm · ${esc(monthLabel(state.month))}</div></article>
-        <article class="summary-card"><div class="summary-label">Tiền vào thêm</div><div class="summary-value">${money(extraIncome, true)}</div><div class="summary-foot">${data.incomes.length} khoản thu thêm</div></article>
-        <article class="summary-card"><div class="summary-label">Đã chi trong tháng</div><div class="summary-value">${money(spent, true)}</div><div class="summary-foot">${data.expenses.length} khoản chi đã ghi</div></article>
-        <article class="summary-card"><div class="summary-label">Số dư sau thu chi</div><div class="summary-value" style="color:${remaining < 0 ? 'var(--red)' : 'var(--green)'}">${money(remaining, true)}</div><div class="summary-foot">Lương + tiền vào thêm − tiền ra</div></article>`;
-    }
-    function renderFormState() {
-      const canEdit = editable();
-      for (const form of document.querySelectorAll('form')) for (const control of form.elements) control.disabled = !canEdit;
-      for (const id of ['newCategoryName', 'addCategory', 'saveMonthBudgets', 'saveDefaultBudgets']) $(id).disabled = !canEdit;
-      $('workDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
-      $('transactionDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
-      $('workDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
-      $('workDate').min = `${state.month}-01`;
-      $('transactionDate').min = `${state.month}-01`;
-      $('transactionDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
-      $('transactionWallet').value = state.wallet;
-      $('workAmountLabel').textContent = `Tiền lương ca (${state.wallet})`;
-      $('expenseCategory').innerHTML = state.categories.map(cat => `<option value="${esc(cat.id)}">${esc(cat.name)}</option>`).join('');
-      const incomeMode = $('transactionType').value === 'income';
-      $('expenseCategoryField').hidden = incomeMode;
-      $('expenseCategory').required = !incomeMode;
-      $('expenseCategory').disabled = !canEdit || incomeMode;
-    }
-    function emptyMarkup(text) { return `<div class="empty"><div class="empty-mark">· · ·</div>${esc(text)}</div>`; }
-    function deleteButton(type, id) { return editable() ? `<button class="small-action" type="button" aria-label="Xóa" title="Xóa" data-delete="${type}" data-id="${esc(id)}">${icons.trash}</button>` : ''; }
-    function renderWork(data) {
-      $('calendarTitle').textContent = `Lịch làm · ${monthLabel(state.month)}`;
-      const [year, month] = state.month.split('-').map(Number);
-      const first = new Date(year, month - 1, 1);
-      const startOffset = (first.getDay() + 6) % 7;
-      const totalDays = new Date(year, month, 0).getDate();
-      const cells = [];
-      for (let i = 0; i < 42; i++) {
-        const day = i - startOffset + 1;
-        const inMonth = day >= 1 && day <= totalDays;
-        const displayDay = day < 1 ? new Date(year, month - 1, day).getDate() : day > totalDays ? new Date(year, month, day - totalDays).getDate() : day;
-        const key = inMonth ? `${state.month}-${String(day).padStart(2, '0')}` : '';
-        const dailyIncome = inMonth ? data.work.filter(item => item.date === key).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
-        const isToday = key === TODAY_KEY;
-        cells.push(`<div class="day-cell ${inMonth ? '' : 'outside'} ${isToday ? 'today' : ''}"><div class="day-number">${isToday ? `<strong>${displayDay}</strong>` : `<span>${displayDay}</span>`}${dailyIncome ? '<i class="day-dot"></i>' : ''}</div>${dailyIncome ? `<div class="day-amount">${money(dailyIncome, true)}</div>` : ''}</div>`);
-      }
-      $('calendar').innerHTML = cells.join('');
-      const work = [...data.work].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
-      $('workCount').textContent = `${work.length} ca · ${money(totalIncome(data))}`;
-      $('workList').innerHTML = work.length ? work.map(item => `<div class="record-row"><div class="record-icon">↗</div><div class="record-main"><div class="record-name">${esc(item.title)}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}${item.hours ? ` · ${esc(item.hours)} giờ` : ''}</div></div><div class="record-amount income">+${money(item.amount)}</div><div class="record-actions">${deleteButton('work', item.id)}</div></div>`).join('') : emptyMarkup('Chưa có ca làm trong tháng này. Thêm ca đầu tiên để bắt đầu tính tổng lương.');
-    }
-    function renderTransactions(data) {
-      const transactions = [
-        ...data.expenses.map(item => ({ ...item, type: 'expense' })),
-        ...data.incomes.map(item => ({ ...item, type: 'income' }))
-      ].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
-      $('transactionCount').textContent = `${transactions.length} giao dịch · Thu ${money(totalExtraIncome(data))} · Chi ${money(totalSpent(data))}`;
-      $('transactionList').innerHTML = transactions.length ? transactions.map(item => {
-        const isIncome = item.type === 'income';
-        const category = isIncome ? 'Tiền vào thêm' : (state.categories.find(c => c.id === item.categoryId)?.name || 'Mục đã xóa');
-        const name = `${category}${item.note ? ` · ${item.note}` : ''}`;
-        return `<div class="record-row"><div class="record-icon ${isIncome ? 'income' : 'expense'}">${isIncome ? '↗' : '↘'}</div><div class="record-main"><div class="record-name">${esc(name)}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</div></div><div class="record-amount ${isIncome ? 'income' : ''}">${isIncome ? '+' : '−'}${money(item.amount)}</div><div class="record-actions">${deleteButton(item.type, item.id)}</div></div>`;
-      }).join('') : emptyMarkup('Chưa có giao dịch nào trong tháng này.');
-      const maxSpend = Math.max(1, ...state.categories.map(cat => spentByCategory(cat.id, data)));
-      const rows = state.categories.map(cat => ({ cat, spent: spentByCategory(cat.id, data) })).filter(row => row.spent > 0).sort((a, b) => b.spent - a.spent);
-      $('breakdown').innerHTML = rows.length ? rows.map(({ cat, spent }) => `<div class="breakdown-row"><div class="breakdown-label">${esc(cat.name)}</div><div class="breakdown-value">${money(spent)}</div><div class="bar"><span style="width:${Math.min(100, spent / maxSpend * 100)}%"></span></div></div>`).join('') : emptyMarkup('Các mục chi sẽ xuất hiện ở đây sau khi bạn ghi khoản đầu tiên.');
-    }
-    function draftConfig(catId) {
-      const cfg = getBudget(catId);
-      return { mode: cfg.mode, value: cfg.value };
-    }
-    function renderBudgetBaseSummary(data, draft = null) {
-      const salary = totalIncome(data);
-      const fixed = fixedBudgetTotal(data, draft);
-      const unboundedRemainder = salary - fixed;
-      const available = Math.max(0, unboundedRemainder);
-      $('budgetBaseSummary').innerHTML = `
-        <article class="summary-card"><div class="summary-label">Tổng lương tháng</div><div class="summary-value">${money(salary, true)}</div><div class="summary-foot">Từ các ca làm trong Lịch làm</div></article>
-        <article class="summary-card"><div class="summary-label">Tổng cố định đã trừ</div><div class="summary-value">${money(fixed, true)}</div><div class="summary-foot">Tổng ngân sách của mọi mục cố định</div></article>
-        <article class="summary-card"><div class="summary-label">Số tiền còn lại để chia %</div><div class="summary-value" style="color:${unboundedRemainder < 0 ? 'var(--red)' : 'var(--green)'}">${money(available, true)}</div><div class="summary-foot">${unboundedRemainder < 0 ? `Khoản cố định vượt lương ${money(-unboundedRemainder)}; ngân sách % tính trên 0.` : 'Tổng lương trừ toàn bộ ngân sách cố định'}</div></article>`;
-    }
-    function renderBudgets(data) {
-      renderBudgetBaseSummary(data);
-      $('budgetList').innerHTML = state.categories.map(cat => {
-        const cfg = getBudget(cat.id, data), spent = spentByCategory(cat.id, data), daily = monthDaysLeft() ? cfg.budget / monthDaysLeft() : 0;
-        const pct = cfg.budget > 0 ? spent / cfg.budget * 100 : spent > 0 ? Infinity : 0;
-        const over = spent > cfg.budget;
-        const percentLabel = Number.isFinite(pct) ? `${Math.round(pct)}%` : (spent ? '∞%' : '0%');
-        const width = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : (spent ? 100 : 0);
-        const configControl = editable() ? `<div class="budget-edit"><select class="budget-mode" data-budget-mode="${esc(cat.id)}" aria-label="Kiểu ngân sách ${esc(cat.name)}"><option value="fixed" ${cfg.mode === 'fixed' ? 'selected' : ''}>Cố định</option><option value="percent" ${cfg.mode === 'percent' ? 'selected' : ''}>Theo %</option></select><input class="budget-input" data-budget-value="${esc(cat.id)}" type="number" min="0" step="${cfg.mode === 'percent' ? '0.1' : '1'}" value="${esc(cfg.value)}" aria-label="${cfg.mode === 'percent' ? 'Tỷ lệ phần trăm' : 'Ngân sách cố định'} ${esc(cat.name)}"><span style="font-size:10px;color:var(--muted)">${cfg.mode === 'percent' ? '%' : state.wallet}</span></div>` : `<div class="budget-value">${cfg.mode === 'percent' ? `${cfg.value}%` : money(cfg.value)}</div>`;
-        return `<div class="budget-row" data-budget-row="${esc(cat.id)}"><div class="budget-category">${esc(cat.name)}</div><div class="budget-cell">${configControl}</div><div class="budget-cell"><div class="budget-value" data-budget-total>${money(cfg.budget)}</div><div class="budget-detail" data-budget-remaining>Đã chi ${money(spent)} · Còn ${money(cfg.budget - spent)}</div><div class="budget-progress"><span data-budget-progress class="${over ? 'over' : ''}" style="width:${width}%"></span></div></div><div class="budget-cell"><div class="budget-daily" data-budget-daily>${money(daily)}</div><div class="budget-detail">mỗi ngày · ${monthDaysLeft()} ngày còn lại</div></div><div class="budget-percent ${over ? 'over' : ''}" data-budget-used>${percentLabel}</div></div>`;
-      }).join('');
-      const editableMonth = editable();
-      $('saveMonthBudgets').disabled = !editableMonth;
-      $('saveDefaultBudgets').disabled = !editableMonth;
-    }
-    function refreshBudgetPreview() {
-      const data = allMonthData();
-      const draft = readBudgetDraft();
-      renderBudgetBaseSummary(data, draft);
-      for (const cat of state.categories) {
-        const row = document.querySelector(`[data-budget-row="${CSS.escape(cat.id)}"]`);
-        if (!row) continue;
-        const cfg = getBudget(cat.id, data, draft);
-        const spent = spentByCategory(cat.id, data);
-        const daily = monthDaysLeft() ? cfg.budget / monthDaysLeft() : 0;
-        const pct = cfg.budget > 0 ? spent / cfg.budget * 100 : spent > 0 ? Infinity : 0;
-        const over = spent > cfg.budget;
-        row.querySelector('[data-budget-total]').textContent = money(cfg.budget);
-        row.querySelector('[data-budget-remaining]').textContent = `Đã chi ${money(spent)} · Còn ${money(cfg.budget - spent)}`;
-        row.querySelector('[data-budget-daily]').textContent = money(daily);
-        const progress = row.querySelector('[data-budget-progress]');
-        progress.style.width = `${Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : (spent ? 100 : 0)}%`;
-        progress.classList.toggle('over', over);
-        const percent = row.querySelector('[data-budget-used]');
-        percent.textContent = Number.isFinite(pct) ? `${Math.round(pct)}%` : (spent ? '∞%' : '0%');
-        percent.classList.toggle('over', over);
-      }
-    }
-    function renderAlerts(data) {
-      const alerts = alertsFor(data);
-      const count = alerts.length;
-      $('bellBadge').hidden = !count; $('bellBadge').textContent = count > 99 ? '99+' : String(count);
-      $('tabAlertCount').hidden = !count; $('tabAlertCount').textContent = count > 99 ? '99+' : String(count);
-      $('alertList').innerHTML = count ? alerts.map(alert => {
-        const daily = alert.type === 'day';
-        const label = daily ? 'giới hạn ngày' : 'ngân sách tháng';
-        const detail = daily ? `Hôm nay đã chi ${money(alert.spent)}, vượt ${money(alert.over)} so với giới hạn ${money(alert.limit)}.` : `Đã chi ${money(alert.spent)}, vượt ${money(alert.over)} so với ngân sách tháng ${money(alert.limit)}.`;
-        return `<article class="alert-item"><div class="alert-symbol">${icons.warning}</div><div><div class="alert-title">${esc(alert.category)} đã vượt ${label}</div><div class="alert-copy">${detail}</div></div></article>`;
-      }).join('') : `<div class="empty"><div class="empty-mark">✓</div>Chưa có mục nào vượt 100% giới hạn trong ${esc(monthLabel(state.month))}.</div>`;
-    }
-    function safeDateInMonth(date) { return typeof date === 'string' && date.startsWith(`${state.month}-`) && /^\d{4}-\d{2}-\d{2}$/.test(date); }
-    $('monthPicker').addEventListener('change', event => { if (/^\d{4}-\d{2}$/.test(event.target.value)) { state.month = event.target.value; persist(); render(); } });
-    $('walletPicker').addEventListener('change', event => { state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; persist(); render(); });
-    document.querySelector('.tabs').addEventListener('click', event => {
-      const button = event.target.closest('[data-tab]'); if (!button) return;
-      state.tab = button.dataset.tab; persist(); render();
-    });
-    $('bellButton').addEventListener('click', () => { state.tab = 'alerts'; persist(); render(); });
-    $('workForm').addEventListener('submit', event => {
-      event.preventDefault(); if (!editable()) return;
-      const date = $('workDate').value, title = $('workTitle').value.trim(), amount = Number($('workAmount').value), hours = Number($('workHours').value) || 0;
-      if (!safeDateInMonth(date) || !title || !(amount > 0)) return setToast('Nhập ngày trong tháng, tên ca và số lương hợp lệ.');
-      const data = monthData(true); data.work.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, title, amount, hours, createdAt: new Date().toISOString() });
-      persist(); event.target.reset(); $('workDate').value = state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`; render(); setToast('Đã thêm ca làm.');
-    });
-    $('transactionType').addEventListener('change', () => renderFormState());
-    $('transactionWallet').addEventListener('change', event => {
-      state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW';
-      persist(); render();
-    });
-    $('transactionForm').addEventListener('submit', event => {
-      event.preventDefault(); if (!editable()) return;
-      const type = $('transactionType').value;
-      const date = $('transactionDate').value, categoryId = $('expenseCategory').value, amount = Number($('transactionAmount').value), note = $('transactionNote').value.trim();
-      if (!safeDateInMonth(date) || !(amount > 0)) return setToast('Kiểm tra ngày và số tiền.');
-      if (type === 'expense' && !state.categories.some(cat => cat.id === categoryId)) return setToast('Chọn mục chi hợp lệ.');
-      const data = monthData(true);
-      const entry = { id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, amount, note, createdAt: new Date().toISOString() };
-      if (type === 'income') data.incomes.push(entry);
-      else data.expenses.push({ ...entry, categoryId });
-      persist(); event.target.reset(); render(); setToast(type === 'income' ? 'Đã ghi tiền vào.' : 'Đã ghi tiền ra.');
-    });
-    $('budgetList').addEventListener('change', event => {
-      const modeId = event.target.dataset.budgetMode;
-      if (modeId) {
-        const input = document.querySelector(`[data-budget-value="${CSS.escape(modeId)}"]`);
-        if (input) {
-          input.step = event.target.value === 'percent' ? '0.1' : '1';
-          input.value = '0';
-          const suffix = input.parentElement.querySelector('span');
-          if (suffix) suffix.textContent = event.target.value === 'percent' ? '%' : state.wallet;
-        }
-        refreshBudgetPreview();
-      }
-    });
-    $('budgetList').addEventListener('input', event => {
-      if (event.target.matches('[data-budget-value]')) refreshBudgetPreview();
-    });
-    function readBudgetDraft() {
-      const draft = {};
-      for (const cat of state.categories) {
-        const mode = document.querySelector(`[data-budget-mode="${CSS.escape(cat.id)}"]`)?.value || getBudget(cat.id).mode;
-        let value = Number(document.querySelector(`[data-budget-value="${CSS.escape(cat.id)}"]`)?.value);
-        if (!Number.isFinite(value) || value < 0) value = 0;
-        if (mode === 'fixed') value = Math.round(value);
-        draft[cat.id] = { mode, value };
-      }
-      return draft;
-    }
-    $('saveMonthBudgets').addEventListener('click', () => {
-      if (!editable()) return;
-      const data = monthData(true); data.budgets = readBudgetDraft(); persist(); render(); setToast('Đã lưu ngân sách tháng này.');
-    });
-    $('saveDefaultBudgets').addEventListener('click', () => {
-      if (!editable()) return;
-      const draft = readBudgetDraft(); state.standards[state.wallet] = { ...state.standards[state.wallet], ...draft };
-      const data = monthData(true); data.budgets = clone(state.standards[state.wallet]); persist(); render(); setToast('Đã cập nhật ngân sách mặc định cho các tháng mới.');
-    });
-    $('addCategory').addEventListener('click', () => {
-      if (!editable()) return;
-      const input = $('newCategoryName'), name = input.value.trim();
-      if (!name) return setToast('Nhập tên mục chi mới.');
-      if (state.categories.some(cat => cat.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return setToast('Mục chi này đã có rồi.');
-      const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-      state.categories.push({ id, name });
-      for (const wallet of ['KRW', 'VND']) state.standards[wallet][id] = { mode: 'fixed', value: 0 };
-      persist(); render(); setToast('Đã thêm mục chi mới.');
-    });
-    document.addEventListener('click', event => {
-      const button = event.target.closest('[data-delete]'); if (!button || !editable()) return;
-      pendingDelete = { type: button.dataset.delete, id: button.dataset.id };
-      $('confirmCopy').textContent = pendingDelete.type === 'work' ? 'Ca làm này sẽ bị xóa khỏi lịch và tổng lương tháng được tính lại.' : pendingDelete.type === 'income' ? 'Khoản tiền vào này sẽ bị xóa khỏi danh sách giao dịch.' : 'Khoản chi này sẽ bị xóa khỏi danh sách và tổng chi tháng được tính lại.';
-      $('confirmModal').classList.add('open'); $('confirmDelete').focus();
-    });
-    function closeModal() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
-    $('cancelDelete').addEventListener('click', closeModal);
-    $('confirmModal').addEventListener('click', event => { if (event.target === $('confirmModal')) closeModal(); });
-    $('confirmDelete').addEventListener('click', () => {
-      if (!pendingDelete || !editable()) return closeModal();
+  }
+  function updateCalculatedPay() {
+    const shift = (state.shifts[state.wallet] || []).find(item => item.id === selectedShiftId);
+    const hours = Number($('workHours').value);
+    $('calculatedPay').textContent = shift && hours > 0 ? money(hours * shift.rate) : '';
+  }
+  function renderExpenses(data) {
+    const expenses = [...data.expenses].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+    $('transactionList').innerHTML = expenses.length ? expenses.map(item => {
+      const category = state.categories.find(value => value.id === item.categoryId)?.name || 'Mục chi';
+      return `<div class="expense-entry"><span>${esc(formatDate(item.date))}</span><span>${esc(category)}</span><strong>${money(item.amount)}</strong>${deleteButton('expense', item.id)}</div>`;
+    }).join('') : `<div class="quiet-empty">Chưa có khoản chi</div>`;
+  }
+  function renderBudgets(data) {
+    $('budgetCategoryList').innerHTML = state.categories.map(category => `<button type="button" class="budget-category-button ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-budget-category="${esc(category.id)}">${esc(category.name)}</button>`).join('');
+    const category = state.categories.find(value => value.id === selectedBudgetCategoryId);
+    const panel = $('budgetDetail');
+    panel.hidden = !category;
+    if (!category) { panel.innerHTML = ''; return; }
+    const config = getBudget(category.id, data);
+    const spent = spentByCategory(category.id, data);
+    panel.innerHTML = `<div class="budget-detail-title"><strong>${esc(category.name)}</strong>${editable() ? `<button type="button" class="text-button" data-edit-budget="${esc(category.id)}">Sửa</button>` : ''}</div><div class="budget-metrics"><div><span>Ngân sách</span><strong>${money(config.budget)}</strong></div><div><span>Đã chi</span><strong>${money(spent)}</strong></div><div><span>Còn lại</span><strong>${money(config.budget - spent)}</strong></div></div>`;
+  }
+  function renderAlerts(data) {
+    const alerts = alertsFor(data);
+    $('tabAlertCount').hidden = !alerts.length;
+    $('tabAlertCount').textContent = alerts.length > 99 ? '99+' : String(alerts.length);
+    $('alertList').innerHTML = alerts.length ? alerts.map(alert => `<div class="simple-alert"><strong>${esc(alert.category)}</strong><span>Vượt giới hạn ${alert.type}</span></div>`).join('') : '<div class="quiet-empty">Không có cảnh báo.</div>';
+  }
+  function safeDateInMonth(date) { return typeof date === 'string' && date.startsWith(`${state.month}-`) && /^\d{4}-\d{2}-\d{2}$/.test(date); }
+  function openBudgetEditor(categoryId) {
+    if (!editable()) return;
+    const config = getBudget(categoryId);
+    const category = state.categories.find(item => item.id === categoryId);
+    if (!category) return;
+    editingBudgetCategoryId = categoryId;
+    $('budgetEditTitle').textContent = category.name;
+    $('budgetEditMode').value = config.mode;
+    $('budgetEditValue').value = config.value;
+    $('budgetEditValue').step = config.mode === 'percent' ? '0.1' : '1';
+    $('budgetEditModal').classList.add('open');
+  }
+  function closeBudgetEditor() { $('budgetEditModal').classList.remove('open'); editingBudgetCategoryId = null; }
+  function saveBudget(makeDefault) {
+    if (!editable() || !editingBudgetCategoryId) return;
+    const mode = $('budgetEditMode').value;
+    let value = Math.max(0, Number($('budgetEditValue').value) || 0);
+    if (mode === 'fixed') value = Math.round(value);
+    const config = { mode, value };
+    if (makeDefault) state.standards[state.wallet][editingBudgetCategoryId] = config;
+    const data = monthData(true);
+    data.budgets ||= clone(state.standards[state.wallet]);
+    data.budgets[editingBudgetCategoryId] = config;
+    persist(); closeBudgetEditor(); render();
+  }
+  function openDelete(type, id) {
+    if (!editable()) return;
+    pendingDelete = { type, id };
+    $('confirmCopy').textContent = type === 'shift' ? 'Xóa ca này?' : type === 'work' ? 'Xóa ca làm trong ngày này?' : 'Xóa khoản chi này?';
+    $('confirmModal').classList.add('open');
+  }
+  function closeDelete() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
+  $('monthPicker').addEventListener('change', event => {
+    if (!/^\d{4}-\d{2}$/.test(event.target.value)) return;
+    state.month = event.target.value; selectedWorkDate = null; selectedShiftId = null; selectedBudgetCategoryId = null;
+    persist(); render();
+  });
+  $('walletPicker').addEventListener('change', event => {
+    state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; selectedShiftId = null; selectedBudgetCategoryId = null;
+    persist(); render();
+  });
+  document.querySelector('.tabs').addEventListener('click', event => {
+    const button = event.target.closest('[data-tab]');
+    if (!button) return;
+    state.tab = button.dataset.tab; persist(); render();
+  });
+  $('shiftForm').addEventListener('submit', event => {
+    event.preventDefault(); if (!editable()) return;
+    const name = $('shiftName').value.trim(), rate = Number($('shiftRate').value);
+    if (!name || !(rate > 0)) return;
+    const shifts = state.shifts[state.wallet];
+    if (shifts.some(item => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return setToast('Tên ca đã có.');
+    shifts.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, name, rate });
+    persist(); event.target.reset(); render();
+  });
+  $('calendar').addEventListener('click', event => {
+    const day = event.target.closest('[data-work-date]')?.dataset.workDate;
+    if (!day) return;
+    selectedWorkDate = day; selectedShiftId = null; render();
+  });
+  $('dayShiftPicker').addEventListener('click', event => {
+    const button = event.target.closest('[data-pick-shift]');
+    if (!button) return;
+    selectedShiftId = button.dataset.pickShift; renderWork(allMonthData()); $('workHours').focus();
+  });
+  $('workHours').addEventListener('input', updateCalculatedPay);
+  $('workHours').addEventListener('change', () => {
+    if (!editable() || !selectedWorkDate || !selectedShiftId) return;
+    const hours = Number($('workHours').value);
+    const shift = state.shifts[state.wallet].find(item => item.id === selectedShiftId);
+    if (!shift || !(hours > 0)) return;
+    const data = monthData(true);
+    const existing = data.work.find(item => item.date === selectedWorkDate && item.shiftId === shift.id);
+    const record = { date: selectedWorkDate, shiftId: shift.id, title: shift.name, hours, rate: shift.rate, amount: hours * shift.rate };
+    if (existing) Object.assign(existing, record);
+    else data.work.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, ...record, createdAt: new Date().toISOString() });
+    selectedShiftId = null; persist(); render();
+  });
+  $('expenseForm').addEventListener('submit', event => {
+    event.preventDefault(); if (!editable()) return;
+    const date = $('expenseDate').value, categoryId = $('expenseCategory').value, amount = Number($('expenseAmount').value);
+    if (!safeDateInMonth(date) || !(amount > 0) || !state.categories.some(category => category.id === categoryId)) return;
+    const data = monthData(true);
+    data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, createdAt: new Date().toISOString() });
+    persist(); event.target.reset(); render();
+  });
+  $('budgetCategoryList').addEventListener('click', event => {
+    const button = event.target.closest('[data-budget-category]');
+    if (!button) return;
+    selectedBudgetCategoryId = selectedBudgetCategoryId === button.dataset.budgetCategory ? null : button.dataset.budgetCategory;
+    renderBudgets(allMonthData());
+  });
+  $('budgetDetail').addEventListener('click', event => {
+    const button = event.target.closest('[data-edit-budget]');
+    if (button) openBudgetEditor(button.dataset.editBudget);
+  });
+  $('addCategory').addEventListener('click', () => {
+    if (!editable()) return;
+    const name = window.prompt('Tên mục chi');
+    if (!name?.trim()) return;
+    const cleanName = name.trim();
+    if (state.categories.some(category => category.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase())) return setToast('Mục chi đã có.');
+    const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    state.categories.push({ id, name: cleanName });
+    for (const wallet of ['KRW', 'VND']) state.standards[wallet][id] = { mode: 'fixed', value: 0 };
+    selectedBudgetCategoryId = id; persist(); render();
+  });
+  $('budgetEditMode').addEventListener('change', event => { $('budgetEditValue').step = event.target.value === 'percent' ? '0.1' : '1'; });
+  $('saveMonthBudgets').addEventListener('click', () => saveBudget(false));
+  $('saveDefaultBudgets').addEventListener('click', () => saveBudget(true));
+  $('closeBudgetEdit').addEventListener('click', closeBudgetEditor);
+  $('budgetEditModal').addEventListener('click', event => { if (event.target === $('budgetEditModal')) closeBudgetEditor(); });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-delete]');
+    if (button) openDelete(button.dataset.delete, button.dataset.id);
+  });
+  $('cancelDelete').addEventListener('click', closeDelete);
+  $('confirmModal').addEventListener('click', event => { if (event.target === $('confirmModal')) closeDelete(); });
+  $('confirmDelete').addEventListener('click', () => {
+    if (!pendingDelete || !editable()) return closeDelete();
+    if (pendingDelete.type === 'shift') state.shifts[state.wallet] = state.shifts[state.wallet].filter(item => item.id !== pendingDelete.id);
+    else {
       const data = monthData(true);
       if (pendingDelete.type === 'work') data.work = data.work.filter(item => item.id !== pendingDelete.id);
-      else if (pendingDelete.type === 'income') data.incomes = data.incomes.filter(item => item.id !== pendingDelete.id);
       else data.expenses = data.expenses.filter(item => item.id !== pendingDelete.id);
-      persist(); closeModal(); render(); setToast('Đã xóa.');
-    });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('confirmModal').classList.contains('open')) closeModal(); });
-    render();
-  })();
+    }
+    persist(); closeDelete(); render();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { closeDelete(); closeBudgetEditor(); }
+  });
+  render();
+})();
+
   </script>
 </body>
 </html>
