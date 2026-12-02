@@ -51,7 +51,7 @@
     .lock-note svg { width: 17px; height: 17px; flex: 0 0 auto; }
     .view { display: none; }
     .view.active { display: block; }
-    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
     .summary-card, .panel { background: var(--paper); border: 1px solid #edf0f4; border-radius: 17px; box-shadow: var(--shadow); }
     .summary-card { padding: 19px 20px; min-height: 112px; }
     .summary-label { color: var(--muted); font-size: 12px; font-weight: 620; margin-bottom: 10px; }
@@ -93,6 +93,7 @@
     .record-row:last-child { border-bottom: 0; }
     .record-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; color: var(--blue); background: var(--blue-soft); flex: 0 0 auto; font-size: 14px; font-weight: 750; }
     .record-icon.expense { color: var(--amber); background: var(--amber-soft); }
+    .record-icon.income { color: var(--green); background: var(--green-soft); }
     .record-main { min-width: 0; flex: 1; }
     .record-name { font-size: 13px; font-weight: 690; overflow-wrap: anywhere; }
     .record-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
@@ -155,7 +156,7 @@
       .topbar { flex-direction: column; }
       .controls { width: 100%; }
       .controls .control { flex: 1; }
-      .summary-grid { gap: 9px; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
       .summary-card { padding: 15px; min-height: 102px; }
       .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid .btn { grid-column: 1 / -1; }
@@ -233,7 +234,6 @@
     <nav class="tabs" aria-label="Các mục">
       <button class="tab active" data-tab="work">Lịch làm</button>
       <button class="tab" data-tab="expenses">Chi tiêu</button>
-      <button class="tab" data-tab="budget">Chi tiêu %</button>
       <button class="tab" data-tab="alerts">Thông báo <span class="tab-count" id="tabAlertCount" hidden>0</span></button>
     </nav>
     <div id="lockNote" class="lock-note" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Tháng đã qua ở chế độ chỉ xem. Không thể thêm, sửa hoặc xóa dữ liệu.</div>
@@ -262,33 +262,31 @@
     </section>
 
     <section class="view" id="view-expenses">
+      <div class="panel">
+        <div class="panel-head"><div><h2 class="panel-title">Ghi tiền vào hoặc tiền ra</h2><div class="panel-subtitle">Chọn loại giao dịch, ví, ngày và mục chi để lưu vào tháng đang xem.</div></div></div>
+        <form id="transactionForm" class="form-grid">
+          <div class="field"><label for="transactionType">Loại giao dịch</label><select id="transactionType"><option value="expense">Tiền ra</option><option value="income">Tiền vào thêm</option></select></div>
+          <div class="field"><label for="transactionWallet">Ví / tiền tệ</label><select id="transactionWallet"><option value="KRW">₩ Won Hàn</option><option value="VND">₫ Việt Nam đồng</option></select></div>
+          <div class="field"><label for="transactionDate">Ngày</label><input id="transactionDate" type="date" required></div>
+          <div class="field" id="expenseCategoryField"><label for="expenseCategory">Mục chi</label><select id="expenseCategory" required></select></div>
+          <div class="field"><label for="transactionAmount">Số tiền</label><input id="transactionAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+          <div class="field"><label for="transactionNote">Nội dung</label><input id="transactionNote" type="text" maxlength="70" placeholder="Ví dụ: Ăn trưa, tiền thưởng…"></div>
+          <button class="btn btn-primary" type="submit">+ Thêm giao dịch</button>
+        </form>
+        <div class="helper">Tiền vào thêm được ghi nhận vào số dư. Tổng lương dùng để tính ngân sách % vẫn chỉ lấy từ Lịch làm.</div>
+      </div>
       <div class="expense-layout">
-        <div>
-          <div class="panel">
-            <div class="panel-head"><div><h2 class="panel-title">Ghi khoản chi</h2><div class="panel-subtitle">Mỗi khoản chi được lưu theo tháng và ví đang chọn.</div></div></div>
-            <form id="expenseForm" class="form-grid" style="grid-template-columns: 1fr 1.15fr .9fr 1fr auto">
-              <div class="field"><label for="expenseDate">Ngày chi</label><input id="expenseDate" type="date" required></div>
-              <div class="field"><label for="expenseCategory">Mục chi</label><select id="expenseCategory" required></select></div>
-              <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-              <div class="field"><label for="expenseNote">Ghi chú (tùy chọn)</label><input id="expenseNote" type="text" maxlength="70" placeholder="Mua ở đâu…"></div>
-              <button class="btn btn-primary" type="submit">+ Thêm khoản chi</button>
-            </form>
-          </div>
-          <div class="panel">
-            <div class="list-head" style="margin-top:0"><h2 class="panel-title">Khoản chi trong tháng</h2><span class="list-count" id="expenseCount"></span></div>
-            <div id="expenseList" class="record-list"></div>
-          </div>
+        <div class="panel">
+          <div class="list-head" style="margin-top:0"><h2 class="panel-title">Giao dịch trong tháng</h2><span class="list-count" id="transactionCount"></span></div>
+          <div id="transactionList" class="record-list"></div>
         </div>
         <aside class="panel">
           <div class="panel-head"><div><h2 class="panel-title">Theo mục chi</h2><div class="panel-subtitle">Tổng đã chi trong tháng này.</div></div></div>
           <div class="category-breakdown" id="breakdown"></div>
         </aside>
       </div>
-    </section>
-
-    <section class="view" id="view-budget">
       <div class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Ngân sách tháng</h2><div class="panel-subtitle">Ngân sách theo % tự tính từ tổng lương trên tab Lịch làm.</div></div>
+        <div class="panel-head"><div><h2 class="panel-title">Ngân sách tháng</h2><div class="panel-subtitle">Khoản cố định được trừ trước; ngân sách theo % tính trên phần lương còn lại.</div></div>
           <div class="inline-add"><input id="newCategoryName" type="text" maxlength="45" placeholder="Tên mục chi mới"><button id="addCategory" class="btn btn-outline" type="button">+ Thêm mục</button></div>
         </div>
         <div class="budget-base-grid" id="budgetBaseSummary"></div>
@@ -349,7 +347,7 @@
         result.months ||= {};
         result.wallet = result.wallet === 'VND' ? 'VND' : 'KRW';
         result.month = /^\d{4}-\d{2}$/.test(result.month) ? result.month : THIS_MONTH;
-        result.tab = ['work', 'expenses', 'budget', 'alerts'].includes(result.tab) ? result.tab : 'work';
+        result.tab = result.tab === 'budget' ? 'expenses' : (['work', 'expenses', 'alerts'].includes(result.tab) ? result.tab : 'work');
         return result;
       } catch (_) { return freshState(); }
     }
@@ -367,9 +365,10 @@
       if (!byWallet[state.wallet] && create) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
       state.months[state.month] = byWallet;
       if (create && !byWallet[state.wallet]) byWallet[state.wallet] = { work: [], expenses: [], budgets: null };
-      const data = byWallet[state.wallet] || { work: [], expenses: [], budgets: null };
+      const data = byWallet[state.wallet] || { work: [], expenses: [], incomes: [], budgets: null };
       data.work ||= [];
       data.expenses ||= [];
+      data.incomes ||= [];
       return data;
     }
     function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -391,6 +390,7 @@
     function editable() { return !monthPast(); }
     function allMonthData() { return monthData(false); }
     function totalIncome(data = allMonthData()) { return data.work.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
+    function totalExtraIncome(data = allMonthData()) { return data.incomes.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
     function totalSpent(data = allMonthData()) { return data.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
     function spentByCategory(categoryId, data = allMonthData()) { return data.expenses.filter(item => item.categoryId === categoryId).reduce((sum, item) => sum + (Number(item.amount) || 0), 0); }
     function budgetConfig(categoryId, data, draft) {
@@ -443,27 +443,33 @@
       for (const tab of document.querySelectorAll('.tab')) tab.classList.toggle('active', tab.dataset.tab === state.tab);
       for (const view of document.querySelectorAll('.view')) view.classList.toggle('active', view.id === `view-${state.tab}`);
       const data = allMonthData();
-      renderSummary(data); renderWork(data); renderExpenses(data); renderBudgets(data); renderAlerts(data); renderFormState();
+      renderSummary(data); renderWork(data); renderTransactions(data); renderBudgets(data); renderAlerts(data); renderFormState();
     }
     function renderSummary(data) {
-      const income = totalIncome(data), spent = totalSpent(data), remaining = income - spent;
+      const salary = totalIncome(data), extraIncome = totalExtraIncome(data), spent = totalSpent(data), remaining = salary + extraIncome - spent;
       $('summaryGrid').innerHTML = `
-        <article class="summary-card"><div class="summary-label">Tổng lương tháng</div><div class="summary-value">${money(income, true)}</div><div class="summary-foot">${data.work.length} ca làm · ${esc(monthLabel(state.month))}</div></article>
+        <article class="summary-card"><div class="summary-label">Tổng lương tháng</div><div class="summary-value">${money(salary, true)}</div><div class="summary-foot">${data.work.length} ca làm · ${esc(monthLabel(state.month))}</div></article>
+        <article class="summary-card"><div class="summary-label">Tiền vào thêm</div><div class="summary-value">${money(extraIncome, true)}</div><div class="summary-foot">${data.incomes.length} khoản thu thêm</div></article>
         <article class="summary-card"><div class="summary-label">Đã chi trong tháng</div><div class="summary-value">${money(spent, true)}</div><div class="summary-foot">${data.expenses.length} khoản chi đã ghi</div></article>
-        <article class="summary-card"><div class="summary-label">Lương còn lại sau khi chi</div><div class="summary-value" style="color:${remaining < 0 ? 'var(--red)' : 'var(--green)'}">${money(remaining, true)}</div><div class="summary-foot">${remaining < 0 ? 'Chi tiêu đang cao hơn tổng lương' : 'Theo các khoản đã ghi nhận'}</div></article>`;
+        <article class="summary-card"><div class="summary-label">Số dư sau thu chi</div><div class="summary-value" style="color:${remaining < 0 ? 'var(--red)' : 'var(--green)'}">${money(remaining, true)}</div><div class="summary-foot">Lương + tiền vào thêm − tiền ra</div></article>`;
     }
     function renderFormState() {
       const canEdit = editable();
       for (const form of document.querySelectorAll('form')) for (const control of form.elements) control.disabled = !canEdit;
       for (const id of ['newCategoryName', 'addCategory', 'saveMonthBudgets', 'saveDefaultBudgets']) $(id).disabled = !canEdit;
       $('workDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
-      $('expenseDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
+      $('transactionDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
       $('workDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
       $('workDate').min = `${state.month}-01`;
-      $('expenseDate').min = `${state.month}-01`;
-      $('expenseDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
+      $('transactionDate').min = `${state.month}-01`;
+      $('transactionDate').max = `${state.month}-${String(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
+      $('transactionWallet').value = state.wallet;
       $('workAmountLabel').textContent = `Tiền lương ca (${state.wallet})`;
       $('expenseCategory').innerHTML = state.categories.map(cat => `<option value="${esc(cat.id)}">${esc(cat.name)}</option>`).join('');
+      const incomeMode = $('transactionType').value === 'income';
+      $('expenseCategoryField').hidden = incomeMode;
+      $('expenseCategory').required = !incomeMode;
+      $('expenseCategory').disabled = !canEdit || incomeMode;
     }
     function emptyMarkup(text) { return `<div class="empty"><div class="empty-mark">· · ·</div>${esc(text)}</div>`; }
     function deleteButton(type, id) { return editable() ? `<button class="small-action" type="button" aria-label="Xóa" title="Xóa" data-delete="${type}" data-id="${esc(id)}">${icons.trash}</button>` : ''; }
@@ -488,13 +494,18 @@
       $('workCount').textContent = `${work.length} ca · ${money(totalIncome(data))}`;
       $('workList').innerHTML = work.length ? work.map(item => `<div class="record-row"><div class="record-icon">↗</div><div class="record-main"><div class="record-name">${esc(item.title)}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}${item.hours ? ` · ${esc(item.hours)} giờ` : ''}</div></div><div class="record-amount income">+${money(item.amount)}</div><div class="record-actions">${deleteButton('work', item.id)}</div></div>`).join('') : emptyMarkup('Chưa có ca làm trong tháng này. Thêm ca đầu tiên để bắt đầu tính tổng lương.');
     }
-    function renderExpenses(data) {
-      const expenses = [...data.expenses].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
-      $('expenseCount').textContent = `${expenses.length} khoản · ${money(totalSpent(data))}`;
-      $('expenseList').innerHTML = expenses.length ? expenses.map(item => {
-        const category = state.categories.find(c => c.id === item.categoryId)?.name || 'Mục đã xóa';
-        return `<div class="record-row"><div class="record-icon expense">↘</div><div class="record-main"><div class="record-name">${esc(category)}${item.note ? ` · ${esc(item.note)}` : ''}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</div></div><div class="record-amount">−${money(item.amount)}</div><div class="record-actions">${deleteButton('expense', item.id)}</div></div>`;
-      }).join('') : emptyMarkup('Chưa có khoản chi nào trong tháng này.');
+    function renderTransactions(data) {
+      const transactions = [
+        ...data.expenses.map(item => ({ ...item, type: 'expense' })),
+        ...data.incomes.map(item => ({ ...item, type: 'income' }))
+      ].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      $('transactionCount').textContent = `${transactions.length} giao dịch · Thu ${money(totalExtraIncome(data))} · Chi ${money(totalSpent(data))}`;
+      $('transactionList').innerHTML = transactions.length ? transactions.map(item => {
+        const isIncome = item.type === 'income';
+        const category = isIncome ? 'Tiền vào thêm' : (state.categories.find(c => c.id === item.categoryId)?.name || 'Mục đã xóa');
+        const name = `${category}${item.note ? ` · ${item.note}` : ''}`;
+        return `<div class="record-row"><div class="record-icon ${isIncome ? 'income' : 'expense'}">${isIncome ? '↗' : '↘'}</div><div class="record-main"><div class="record-name">${esc(name)}</div><div class="record-meta">${esc(formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</div></div><div class="record-amount ${isIncome ? 'income' : ''}">${isIncome ? '+' : '−'}${money(item.amount)}</div><div class="record-actions">${deleteButton(item.type, item.id)}</div></div>`;
+      }).join('') : emptyMarkup('Chưa có giao dịch nào trong tháng này.');
       const maxSpend = Math.max(1, ...state.categories.map(cat => spentByCategory(cat.id, data)));
       const rows = state.categories.map(cat => ({ cat, spent: spentByCategory(cat.id, data) })).filter(row => row.spent > 0).sort((a, b) => b.spent - a.spent);
       $('breakdown').innerHTML = rows.length ? rows.map(({ cat, spent }) => `<div class="breakdown-row"><div class="breakdown-label">${esc(cat.name)}</div><div class="breakdown-value">${money(spent)}</div><div class="bar"><span style="width:${Math.min(100, spent / maxSpend * 100)}%"></span></div></div>`).join('') : emptyMarkup('Các mục chi sẽ xuất hiện ở đây sau khi bạn ghi khoản đầu tiên.');
@@ -578,12 +589,22 @@
       const data = monthData(true); data.work.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, title, amount, hours, createdAt: new Date().toISOString() });
       persist(); event.target.reset(); $('workDate').value = state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`; render(); setToast('Đã thêm ca làm.');
     });
-    $('expenseForm').addEventListener('submit', event => {
+    $('transactionType').addEventListener('change', () => renderFormState());
+    $('transactionWallet').addEventListener('change', event => {
+      state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW';
+      persist(); render();
+    });
+    $('transactionForm').addEventListener('submit', event => {
       event.preventDefault(); if (!editable()) return;
-      const date = $('expenseDate').value, categoryId = $('expenseCategory').value, amount = Number($('expenseAmount').value), note = $('expenseNote').value.trim();
-      if (!safeDateInMonth(date) || !(amount > 0) || !state.categories.some(cat => cat.id === categoryId)) return setToast('Kiểm tra ngày, mục chi và số tiền.');
-      const data = monthData(true); data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, note, createdAt: new Date().toISOString() });
-      persist(); event.target.reset(); $('expenseDate').value = state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`; render(); setToast('Đã ghi khoản chi.');
+      const type = $('transactionType').value;
+      const date = $('transactionDate').value, categoryId = $('expenseCategory').value, amount = Number($('transactionAmount').value), note = $('transactionNote').value.trim();
+      if (!safeDateInMonth(date) || !(amount > 0)) return setToast('Kiểm tra ngày và số tiền.');
+      if (type === 'expense' && !state.categories.some(cat => cat.id === categoryId)) return setToast('Chọn mục chi hợp lệ.');
+      const data = monthData(true);
+      const entry = { id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, amount, note, createdAt: new Date().toISOString() };
+      if (type === 'income') data.incomes.push(entry);
+      else data.expenses.push({ ...entry, categoryId });
+      persist(); event.target.reset(); render(); setToast(type === 'income' ? 'Đã ghi tiền vào.' : 'Đã ghi tiền ra.');
     });
     $('budgetList').addEventListener('change', event => {
       const modeId = event.target.dataset.budgetMode;
@@ -634,7 +655,7 @@
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-delete]'); if (!button || !editable()) return;
       pendingDelete = { type: button.dataset.delete, id: button.dataset.id };
-      $('confirmCopy').textContent = pendingDelete.type === 'work' ? 'Ca làm này sẽ bị xóa khỏi lịch và tổng lương tháng được tính lại.' : 'Khoản chi này sẽ bị xóa khỏi danh sách và tổng chi tháng được tính lại.';
+      $('confirmCopy').textContent = pendingDelete.type === 'work' ? 'Ca làm này sẽ bị xóa khỏi lịch và tổng lương tháng được tính lại.' : pendingDelete.type === 'income' ? 'Khoản tiền vào này sẽ bị xóa khỏi danh sách giao dịch.' : 'Khoản chi này sẽ bị xóa khỏi danh sách và tổng chi tháng được tính lại.';
       $('confirmModal').classList.add('open'); $('confirmDelete').focus();
     });
     function closeModal() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
@@ -644,6 +665,7 @@
       if (!pendingDelete || !editable()) return closeModal();
       const data = monthData(true);
       if (pendingDelete.type === 'work') data.work = data.work.filter(item => item.id !== pendingDelete.id);
+      else if (pendingDelete.type === 'income') data.incomes = data.incomes.filter(item => item.id !== pendingDelete.id);
       else data.expenses = data.expenses.filter(item => item.id !== pendingDelete.id);
       persist(); closeModal(); render(); setToast('Đã xóa.');
     });
