@@ -259,8 +259,17 @@
     .shift-picker { display: flex; flex-wrap: wrap; gap: 7px; }
     .shift-choice { border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); padding: 8px 11px; font-size: 12px; }
     .shift-choice.active { background: var(--blue-soft); border-color: #a6baf0; color: var(--blue); }
+    .work-entry-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0 0 10px; }
+    .work-entry-mode { min-width: 0; }
+    .work-entry-mode.active { color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px #a6baf0; }
     .hour-entry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px; margin-top: 11px; max-width: 260px; }
     .hour-entry .field { min-width: 0; }
+    .clock-entry { display: grid; gap: 9px; }
+    .clock-row { display: grid; grid-template-columns: minmax(88px, 1fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px; }
+    .clock-row-title { align-self: center; color: #687486; font-size: 11px; font-weight: 650; }
+    .clock-part { min-width: 0; }
+    .clock-part label { display: block; color: #8993a2; font-size: 10px; margin-bottom: 3px; }
+    .clock-part input { min-width: 0; width: 100%; height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white; }
     .calculated-pay { font-size: 15px; font-weight: 760; padding: 10px 0; }
     .day-work-row { display: flex; align-items: center; gap: 9px; border-top: 1px solid #edf0f4; padding: 8px 0; font-size: 11px; }
     .day-work-row span { flex: 1; }
@@ -311,8 +320,10 @@
     #confirmModal { z-index: 12; }
     .work-modal .modal { width: min(390px, 100%); }
     .work-modal .shift-picker { margin-bottom: 12px; }
+    .work-modal [hidden] { display: none !important; }
     .work-modal .hour-entry { margin: 0; }
     .work-modal .calculated-pay { grid-column: 1 / -1; padding: 0; }
+    .work-modal .clock-entry .calculated-pay { padding: 2px 0 0; }
     .work-modal .record-list { margin-top: 10px; }
     .work-modal .modal-actions { margin-top: 18px; }
     @media (max-width: 800px) {
@@ -452,11 +463,20 @@
     <div class="modal">
       <h2 id="selectedDayTitle" class="selected-day-title"></h2>
       <div id="dayShiftPicker" class="shift-picker"></div>
+      <div id="workEntryModes" class="work-entry-modes" aria-label="Cách nhập thời gian làm" hidden>
+        <button id="durationModeButton" class="btn btn-outline work-entry-mode active" type="button" aria-pressed="true">Theo giờ làm</button>
+        <button id="clockModeButton" class="btn btn-outline work-entry-mode" type="button" aria-pressed="false">Theo thời gian</button>
+      </div>
       <div id="hourEntry" class="hour-entry">
         <div class="field"><label for="workHours">Giờ</label><input id="workHours" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
         <div class="field"><label for="workMinutes">Phút</label><input id="workMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div>
-        <div class="calculated-pay" id="calculatedPay"></div>
       </div>
+      <div id="clockTimeEntry" class="clock-entry" hidden>
+        <div class="clock-row"><span class="clock-row-title">Giờ bắt đầu</span><div class="clock-part"><label for="startHour">Giờ</label><input id="startHour" type="number" min="0" max="23" step="1" inputmode="numeric" value="0"></div><div class="clock-part"><label for="startMinute">Phút</label><input id="startMinute" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div></div>
+        <div class="clock-row"><span class="clock-row-title">Giờ kết thúc</span><div class="clock-part"><label for="endHour">Giờ</label><input id="endHour" type="number" min="0" max="23" step="1" inputmode="numeric" value="0"></div><div class="clock-part"><label for="endMinute">Phút</label><input id="endMinute" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div></div>
+        <div class="clock-row"><span class="clock-row-title">Thời gian nghỉ</span><div class="clock-part"><label for="breakHour">Giờ</label><input id="breakHour" type="number" min="0" max="23" step="1" inputmode="numeric" value="0"></div><div class="clock-part"><label for="breakMinute">Phút</label><input id="breakMinute" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div></div>
+      </div>
+      <div class="calculated-pay" id="calculatedPay"></div>
       <div id="dayWorkList" class="record-list"></div>
       <div class="modal-actions"><button id="closeWorkModal" class="btn btn-outline" type="button">Đóng</button><button id="saveWorkHours" class="btn btn-primary" type="button">Lưu</button></div>
     </div>
@@ -519,6 +539,7 @@
   let state = loadState();
   let selectedWorkDate = null;
   let selectedShiftId = null;
+  let workEntryMode = 'duration';
   let selectedExpenseDate = null;
   let editingExpenseId = null;
   let expenseTransferMode = null;
@@ -589,6 +610,34 @@
   function durationLabel(totalHours) {
     const parts = durationParts(totalHours);
     return [parts.hours ? `${parts.hours} giờ` : '', parts.minutes ? `${parts.minutes} phút` : ''].filter(Boolean).join(' ') || '0 phút';
+  }
+  function numericInput(id) { return Math.max(0, Math.floor(Number($(id).value) || 0)); }
+  function workTotalMinutes() {
+    if (workEntryMode === 'clock') {
+      const start = Math.min(23, numericInput('startHour')) * 60 + Math.min(59, numericInput('startMinute'));
+      const end = Math.min(23, numericInput('endHour')) * 60 + Math.min(59, numericInput('endMinute'));
+      let elapsed = end - start;
+      if (elapsed < 0) elapsed += 24 * 60;
+      const pause = Math.min(23, numericInput('breakHour')) * 60 + Math.min(59, numericInput('breakMinute'));
+      return Math.max(0, elapsed - pause);
+    }
+    return numericInput('workHours') * 60 + Math.min(59, numericInput('workMinutes'));
+  }
+  function setWorkEntryMode(mode) {
+    workEntryMode = mode === 'clock' ? 'clock' : 'duration';
+    const hasShift = Boolean((state.shifts[state.wallet] || []).find(item => item.id === selectedShiftId));
+    $('workEntryModes').hidden = !hasShift;
+    $('durationModeButton').classList.toggle('active', workEntryMode === 'duration');
+    $('clockModeButton').classList.toggle('active', workEntryMode === 'clock');
+    $('durationModeButton').setAttribute('aria-pressed', String(workEntryMode === 'duration'));
+    $('clockModeButton').setAttribute('aria-pressed', String(workEntryMode === 'clock'));
+    $('hourEntry').hidden = workEntryMode !== 'duration';
+    $('clockTimeEntry').hidden = workEntryMode !== 'clock';
+    const enabled = hasShift && editable();
+    $('durationModeButton').disabled = !enabled;
+    $('clockModeButton').disabled = !enabled;
+    for (const id of ['workHours', 'workMinutes', 'startHour', 'startMinute', 'endHour', 'endMinute', 'breakHour', 'breakMinute']) $(id).disabled = !enabled;
+    updateCalculatedPay();
   }
   function monthPast() { return state.month < THIS_MONTH; }
   function editable() { return !monthPast(); }
@@ -687,19 +736,20 @@
     $('dayWorkList').innerHTML = dayShifts.map(item => `<div class="day-work-row"><span>${esc(item.title)} · ${esc(durationLabel(item.hours))}</span><strong>${money(item.amount)}</strong>${deleteButton('work', item.id)}</div>`).join('');
     const selectedShift = shifts.find(shift => shift.id === selectedShiftId);
     $('dayShiftPicker').innerHTML = shifts.length ? shifts.map(shift => `<button type="button" class="shift-choice ${shift.id === selectedShiftId ? 'active' : ''}" data-pick-shift="${esc(shift.id)}" ${editable() ? '' : 'disabled'}>${esc(shift.name)}</button>`).join('') : '<span class="quiet-empty">Chưa có ca</span>';
-    $('workHours').disabled = !selectedShift || !editable();
-    $('workMinutes').disabled = !selectedShift || !editable();
     if (selectedShift) {
       const existing = dayShifts.find(item => item.shiftId === selectedShift.id);
       const parts = durationParts(existing?.hours ?? 0);
       $('workHours').value = parts.hours;
       $('workMinutes').value = parts.minutes;
-      updateCalculatedPay();
+      workEntryMode = existing?.mode === 'clock' ? 'clock' : 'duration';
+      for (const [id, fallback] of [['startHour', 0], ['startMinute', 0], ['endHour', 0], ['endMinute', 0], ['breakHour', 0], ['breakMinute', 0]]) $(id).value = existing?.[id] ?? fallback;
     } else {
       $('workHours').value = 0;
       $('workMinutes').value = 0;
-      updateCalculatedPay();
+      workEntryMode = 'duration';
+      for (const id of ['startHour', 'startMinute', 'endHour', 'endMinute', 'breakHour', 'breakMinute']) $(id).value = 0;
     }
+    setWorkEntryMode(workEntryMode);
   }
   function closeWorkModal() {
     selectedWorkDate = null;
@@ -708,7 +758,7 @@
   }
   function updateCalculatedPay() {
     const shift = (state.shifts[state.wallet] || []).find(item => item.id === selectedShiftId);
-    const totalMinutes = Math.max(0, Math.floor(Number($('workHours').value) || 0)) * 60 + Math.min(59, Math.max(0, Math.floor(Number($('workMinutes').value) || 0)));
+    const totalMinutes = workTotalMinutes();
     const hours = totalMinutes / 60;
     $('calculatedPay').textContent = shift && totalMinutes > 0 ? money(hours * shift.rate) : '';
     $('saveWorkHours').disabled = !shift || !editable() || totalMinutes === 0;
@@ -1039,22 +1089,32 @@
   $('dayShiftPicker').addEventListener('click', event => {
     const button = event.target.closest('[data-pick-shift]');
     if (!button) return;
-    selectedShiftId = button.dataset.pickShift; renderWork(allMonthData()); $('workHours').focus();
+    selectedShiftId = button.dataset.pickShift; renderWork(allMonthData()); $(workEntryMode === 'clock' ? 'startHour' : 'workHours').focus();
   });
-  $('workHours').addEventListener('input', updateCalculatedPay);
-  $('workMinutes').addEventListener('input', updateCalculatedPay);
+  $('durationModeButton').addEventListener('click', () => setWorkEntryMode('duration'));
+  $('clockModeButton').addEventListener('click', () => setWorkEntryMode('clock'));
+  for (const id of ['workHours', 'workMinutes', 'startHour', 'startMinute', 'endHour', 'endMinute', 'breakHour', 'breakMinute']) $(id).addEventListener('input', updateCalculatedPay);
   $('saveWorkHours').addEventListener('click', () => {
     if (!editable() || !selectedWorkDate || !selectedShiftId) return;
-    if (!$('workHours').reportValidity() || !$('workMinutes').reportValidity()) return;
-    const totalMinutes = Math.max(0, Math.floor(Number($('workHours').value) || 0)) * 60 + Math.min(59, Math.max(0, Math.floor(Number($('workMinutes').value) || 0)));
+    const inputIds = workEntryMode === 'clock'
+      ? ['startHour', 'startMinute', 'endHour', 'endMinute', 'breakHour', 'breakMinute']
+      : ['workHours', 'workMinutes'];
+    if (!inputIds.every(id => $(id).reportValidity())) return;
+    const totalMinutes = workTotalMinutes();
     if (totalMinutes <= 0) return;
     const hours = totalMinutes / 60;
     const shift = state.shifts[state.wallet].find(item => item.id === selectedShiftId);
     if (!shift || !(hours > 0)) return;
     const data = monthData(true);
     const existing = data.work.find(item => item.date === selectedWorkDate && item.shiftId === shift.id);
-    const record = { date: selectedWorkDate, shiftId: shift.id, title: shift.name, hours, rate: shift.rate, amount: hours * shift.rate };
-    if (existing) Object.assign(existing, record);
+    const record = { date: selectedWorkDate, shiftId: shift.id, title: shift.name, hours, rate: shift.rate, amount: hours * shift.rate, mode: workEntryMode };
+    if (workEntryMode === 'clock') {
+      for (const id of ['startHour', 'startMinute', 'endHour', 'endMinute', 'breakHour', 'breakMinute']) record[id] = numericInput(id);
+    }
+    if (existing) {
+      Object.assign(existing, record);
+      if (workEntryMode !== 'clock') for (const id of ['startHour', 'startMinute', 'endHour', 'endMinute', 'breakHour', 'breakMinute']) delete existing[id];
+    }
     else data.work.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, ...record, createdAt: new Date().toISOString() });
     closeWorkModal(); persist(); render();
   });
