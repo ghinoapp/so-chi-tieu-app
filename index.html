@@ -233,8 +233,10 @@
     .debt-row .btn { flex: 0 0 auto; }
     .debt-detail { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 11px; }
     .debt-detail-title { font-size: 12px; font-weight: 720; margin-bottom: 10px; }
-    .debt-plan-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+    .debt-plan-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
     .debt-plan-form .field input { height: 38px; }
+    .repayment-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .repayment-actions .btn { flex: 1; min-width: 0; }
     .debt-payments { margin-top: 10px; }
     .debt-payment-row { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid #edf0f4; font-size: 11px; }
     .debt-payment-row .text-button { flex: 0 0 auto; }
@@ -320,7 +322,7 @@
       .budget-metrics > div { padding: 7px 6px; }
       .budget-metrics strong { font-size: 10px; }
       .debt-form, .debt-plan-form { grid-template-columns: 1fr 1fr; }
-      .debt-form .btn, .debt-plan-form .btn { grid-column: 1 / -1; }
+      .debt-form > .btn { grid-column: 1 / -1; }
       .debt-row { align-items: flex-start; gap: 8px; }
       .debt-row .btn { padding: 0 9px; font-size: 10px; }
       .debt-row .small-action { display:none; }
@@ -399,9 +401,9 @@
         <div id="debtDetail" class="debt-detail" hidden>
           <div class="debt-detail-title" id="debtDetailTitle"></div>
           <form id="repaymentForm" class="debt-plan-form">
-            <div class="field"><label for="repaymentDate">Trả khi nào</label><input id="repaymentDate" type="date" required></div>
+            <div class="field"><label for="repaymentDate">Ngày trả</label><input id="repaymentDate" type="date" required></div>
             <div class="field"><label for="repaymentAmount">Trả bao nhiêu</label><input id="repaymentAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-            <button class="btn btn-primary" type="submit">Lưu</button>
+            <div class="repayment-actions"><button class="btn btn-primary" type="submit" value="paid">Trả nợ</button><button class="btn btn-outline" type="submit" value="plan">Lên kế hoạch</button></div>
           </form>
           <div id="repaymentList" class="debt-payments"></div>
         </div>
@@ -595,7 +597,6 @@
       for (const control of form.elements) control.disabled = !canEdit;
     }
     $('addCategory').disabled = !canEdit;
-    $('repaymentDate').min = TODAY_KEY;
     $('repaymentDate').value ||= TODAY_KEY;
     $('shiftRateLabel').textContent = state.wallet === 'KRW' ? 'Lương 1 giờ (won)' : 'Lương 1 giờ (VND)';
     $('expenseCategory').innerHTML = state.categories.map(category => `<option value="${esc(category.id)}">${esc(category.name)}</option>`).join('');
@@ -858,10 +859,16 @@
     const debt = (state.debts[state.wallet] || []).find(item => item.id === selectedDebtId);
     if (!debt) return;
     const date = $('repaymentDate').value, amount = Math.round(Number($('repaymentAmount').value));
+    const action = event.submitter?.value === 'paid' ? 'paid' : 'plan';
     const remaining = debtRemaining(debt);
     const pending = debt.payments.filter(payment => !payment.paid).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < TODAY_KEY || !(amount > 0) || amount > remaining - pending) return setToast('Số tiền vượt còn nợ.');
-    debt.payments.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, amount, paid: false });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(amount > 0)) return;
+    if (action === 'paid' && date > TODAY_KEY) return setToast('Ngày trả không thể ở tương lai.');
+    if (action === 'plan' && date < TODAY_KEY) return setToast('Ngày kế hoạch phải từ hôm nay.');
+    if (amount > remaining - pending) return setToast('Số tiền vượt còn nợ.');
+    const payment = { id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, amount, paid: action === 'paid' };
+    if (payment.paid) payment.paidAt = date;
+    debt.payments.push(payment);
     persist(); event.target.reset(); render();
   });
   $('repaymentList').addEventListener('click', event => {
