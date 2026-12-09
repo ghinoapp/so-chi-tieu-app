@@ -251,6 +251,7 @@
     .day-cell.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 1px #8ea9ef; }
     .today-number { display: inline-grid; width: 21px; height: 21px; place-items: center; background: var(--blue); color: white; border-radius: 50%; }
     .day-amount { display: block; font-size: 9px; white-space: nowrap; }
+    .expense-day-amount { color: var(--red); }
     .selected-day-title { font-weight: 730; font-size: 16px; margin: 0 0 14px !important; }
     .shift-picker { display: flex; flex-wrap: wrap; gap: 7px; }
     .shift-choice { border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); padding: 8px 11px; font-size: 12px; }
@@ -371,12 +372,8 @@
 
     <section class="view" id="view-expenses">
       <div class="panel">
-        <form id="expenseForm" class="form-grid expense-form">
-          <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-          <div class="field"><label for="expenseCategory">Mục</label><select id="expenseCategory" required></select></div>
-          <div class="field"><label for="expenseDate">Ngày</label><input id="expenseDate" type="date" required></div>
-          <button class="btn btn-primary" type="submit">Thêm</button>
-        </form>
+        <div class="calendar-head"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span><span>Thứ 7</span><span>Chủ nhật</span></div>
+        <div id="expenseCalendar" class="calendar"></div>
       </div>
       <div class="panel expense-records">
         <div class="expense-list-heading">Đã nhập</div>
@@ -423,6 +420,18 @@
       </div>
       <div id="dayWorkList" class="record-list"></div>
       <div class="modal-actions"><button id="closeWorkModal" class="btn btn-outline" type="button">Đóng</button><button id="saveWorkHours" class="btn btn-primary" type="button">Lưu</button></div>
+    </div>
+  </div>
+
+  <div id="expenseModal" class="modal-backdrop work-modal" role="dialog" aria-modal="true" aria-labelledby="selectedExpenseDayTitle">
+    <div class="modal">
+      <h2 id="selectedExpenseDayTitle" class="selected-day-title"></h2>
+      <form id="expenseForm" class="form-grid expense-form">
+        <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+        <div class="field"><label for="expenseCategory">Mục</label><select id="expenseCategory" required></select></div>
+        <button class="btn btn-primary" type="submit">Thêm</button>
+      </form>
+      <div class="modal-actions"><button id="closeExpenseModal" class="btn btn-outline" type="button">Đóng</button></div>
     </div>
   </div>
 
@@ -483,6 +492,7 @@
   let state = loadState();
   let selectedWorkDate = null;
   let selectedShiftId = null;
+  let selectedExpenseDate = null;
   let selectedBudgetCategoryId = null;
   let selectedDebtId = null;
   let editingBudgetCategoryId = null;
@@ -585,10 +595,6 @@
       for (const control of form.elements) control.disabled = !canEdit;
     }
     $('addCategory').disabled = !canEdit;
-    const lastDay = new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate();
-    $('expenseDate').value ||= state.month === THIS_MONTH ? TODAY_KEY : `${state.month}-01`;
-    $('expenseDate').min = `${state.month}-01`;
-    $('expenseDate').max = `${state.month}-${String(lastDay).padStart(2, '0')}`;
     $('repaymentDate').min = TODAY_KEY;
     $('repaymentDate').value ||= TODAY_KEY;
     $('shiftRateLabel').textContent = state.wallet === 'KRW' ? 'Lương 1 giờ (won)' : 'Lương 1 giờ (VND)';
@@ -648,6 +654,23 @@
     $('saveWorkHours').disabled = !shift || !editable() || totalMinutes === 0;
   }
   function renderExpenses(data) {
+    const [year, month] = state.month.split('-').map(Number);
+    const first = new Date(year, month - 1, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const day = i - offset + 1;
+      const inside = day >= 1 && day <= daysInMonth;
+      const shown = day < 1 ? new Date(year, month - 1, day).getDate() : day > daysInMonth ? new Date(year, month, day - daysInMonth).getDate() : day;
+      const key = inside ? `${state.month}-${String(day).padStart(2, '0')}` : '';
+      const total = inside ? data.expenses.filter(item => item.date === key).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
+      const todayCell = key === TODAY_KEY;
+      cells.push(`<button type="button" class="day-cell ${inside ? '' : 'outside'} ${todayCell ? 'today' : ''}" data-expense-date="${key}" ${inside ? '' : 'disabled'}>${todayCell ? `<strong class="day-number today-number">${shown}</strong>` : `<span class="day-number">${shown}</span>`}${total ? `<span class="day-amount expense-day-amount">${money(total)}</span>` : ''}</button>`);
+    }
+    $('expenseCalendar').innerHTML = cells.join('');
+    $('expenseModal').classList.toggle('open', Boolean(selectedExpenseDate));
+    if (selectedExpenseDate) $('selectedExpenseDayTitle').textContent = formatDate(selectedExpenseDate, { weekday: 'long', day: 'numeric', month: 'long' });
     const expenses = [...data.expenses].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
     $('transactionList').innerHTML = expenses.length ? expenses.map(item => {
       const category = state.categories.find(value => value.id === item.categoryId)?.name || 'Mục chi';
@@ -733,16 +756,17 @@
   function closeDelete() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
   $('monthPicker').addEventListener('change', event => {
     if (!/^\d{4}-\d{2}$/.test(event.target.value)) return;
-    state.month = event.target.value; selectedWorkDate = null; selectedShiftId = null; selectedBudgetCategoryId = null;
+    state.month = event.target.value; selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null; selectedBudgetCategoryId = null;
     persist(); render();
   });
   $('walletPicker').addEventListener('change', event => {
-    state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; selectedShiftId = null; selectedBudgetCategoryId = null; selectedDebtId = null;
+    state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; selectedShiftId = null; selectedExpenseDate = null; selectedBudgetCategoryId = null; selectedDebtId = null;
     persist(); render();
   });
   document.querySelector('.tabs').addEventListener('click', event => {
     const button = event.target.closest('[data-tab]');
     if (!button) return;
+    selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null;
     state.tab = button.dataset.tab; $('notificationPanel').hidden = true; persist(); render();
   });
   $('bellButton').addEventListener('click', () => {
@@ -770,6 +794,13 @@
     const day = event.target.closest('[data-work-date]')?.dataset.workDate;
     if (!day) return;
     selectedWorkDate = day; selectedShiftId = null; render();
+  });
+  $('expenseCalendar').addEventListener('click', event => {
+    const day = event.target.closest('[data-expense-date]')?.dataset.expenseDate;
+    if (!day || !editable()) return;
+    selectedExpenseDate = day;
+    $('expenseForm').reset();
+    render();
   });
   $('dayShiftPicker').addEventListener('click', event => {
     const button = event.target.closest('[data-pick-shift]');
@@ -799,11 +830,15 @@
   });
   $('expenseForm').addEventListener('submit', event => {
     event.preventDefault(); if (!editable()) return;
-    const date = $('expenseDate').value, categoryId = $('expenseCategory').value, amount = Number($('expenseAmount').value);
+    const date = selectedExpenseDate, categoryId = $('expenseCategory').value, amount = Number($('expenseAmount').value);
     if (!safeDateInMonth(date) || !(amount > 0) || !state.categories.some(category => category.id === categoryId)) return;
     const data = monthData(true);
     data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, createdAt: new Date().toISOString() });
-    persist(); event.target.reset(); render();
+    selectedExpenseDate = null; persist(); event.target.reset(); render();
+  });
+  $('closeExpenseModal').addEventListener('click', () => { selectedExpenseDate = null; $('expenseForm').reset(); render(); });
+  $('expenseModal').addEventListener('click', event => {
+    if (event.target === $('expenseModal')) { selectedExpenseDate = null; $('expenseForm').reset(); render(); }
   });
   $('debtForm').addEventListener('submit', event => {
     event.preventDefault();
@@ -886,6 +921,7 @@
     if (event.key === 'Escape') {
       closeDelete(); closeBudgetEditor(); $('notificationPanel').hidden = true;
       if ($('workModal').classList.contains('open')) { closeWorkModal(); render(); }
+      if ($('expenseModal').classList.contains('open')) { selectedExpenseDate = null; $('expenseForm').reset(); render(); }
     }
   });
   render();
