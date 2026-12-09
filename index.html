@@ -154,6 +154,19 @@
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
     .toast { position: fixed; z-index: 20; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; background: #253246; color: white; border-radius: 11px; padding: 11px 15px; font-size: 12px; box-shadow: var(--shadow); transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .cloud-status { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .cloud-status.error { color: var(--red); }
+    .cloud-account-button { flex: 0 0 auto !important; }
+    .auth-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: #17213388; }
+    .auth-card { width: min(370px, 100%); padding: 22px; border-radius: 17px; background: #fff; box-shadow: 0 20px 70px #17213335; }
+    .auth-card h2 { margin: 0; font-size: 18px; }
+    .auth-card p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 7px 0 16px; }
+    .auth-fields { display: grid; gap: 11px; }
+    .auth-fields input { min-width: 0; width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; }
+    .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
+    .auth-actions .btn { min-width: 0; padding: 0 8px; white-space: normal; }
+    .auth-message { min-height: 18px; margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .auth-message.error { color: var(--red); }
     @media (max-width: 800px) {
       .shell { padding: 24px 18px 42px; }
       .topbar { flex-direction: column; }
@@ -342,6 +355,8 @@
       .control { height: 38px; padding: 0 7px; font-size: 11px; }
       input[type="month"] { min-width: 0; width: auto; flex: 1; }
       .wallet-select { min-width: 90px; width: auto; flex: 1; }
+      .cloud-account-button { flex: 0 0 auto !important; }
+      .cloud-status { width: 100%; text-align: right; }
       .tabs { width: 100%; overflow: hidden; }
       .panel { padding: 13px; }
       .shift-form, .expense-form { gap: 8px; }
@@ -378,6 +393,8 @@
           <option value="KRW">₩ Won Hàn</option>
           <option value="VND">₫ Việt Nam đồng</option>
         </select>
+        <button id="cloudAccountButton" class="control cloud-account-button" type="button" hidden>Thoát</button>
+        <span id="cloudStatus" class="cloud-status" hidden></span>
       </div>
     </header>
 
@@ -464,6 +481,19 @@
     </section>
   </main>
 
+  <div id="authGate" class="auth-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <section class="auth-card">
+      <h2 id="authTitle">Đồng bộ sổ chi tiêu</h2>
+      <p>Dùng cùng một tài khoản trên điện thoại của hai bạn.</p>
+      <div class="auth-fields">
+        <div class="field"><label for="authUsername">Tên tài khoản</label><input id="authUsername" type="text" minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tên tài khoản" required></div>
+        <div class="field"><label for="authPassword">Mật khẩu</label><input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Ít nhất 8 ký tự" required></div>
+      </div>
+      <div class="auth-actions"><button id="authLogin" class="btn btn-primary" type="button">Đăng nhập</button><button id="authSignup" class="btn btn-outline" type="button">Tạo tài khoản</button></div>
+      <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
   <div id="workModal" class="modal-backdrop work-modal" role="dialog" aria-modal="true" aria-labelledby="selectedDayTitle">
     <div class="modal">
       <h2 id="selectedDayTitle" class="selected-day-title"></h2>
@@ -499,6 +529,13 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'so-chi-tieu.v1';
+  const CLOUD_URL = 'https://nphghmybizlvltbniphu.supabase.co';
+  const CLOUD_PUBLISHABLE_KEY = 'sb_publishable_lg_VZNTRsbz9G8S3ATbBAA_WPyWdj7I';
+  const CLOUD_SESSION_KEY = 'so-chi-tieu.supabase-session.v1';
+  const CLOUD_USER_KEY = 'so-chi-tieu.supabase-user.v1';
+  const CLOUD_USERNAME_KEY = 'so-chi-tieu.supabase-username.v1';
+  const LOCAL_BACKUP_KEY = 'so-chi-tieu.before-cloud.v1';
+  const CLOUD_TABLE = 'app_sync';
   const today = new Date();
   const TODAY_KEY = dateKey(today);
   const THIS_MONTH = TODAY_KEY.slice(0, 7);
@@ -516,9 +553,8 @@
       shifts: { KRW: [], VND: [] }, debts: { KRW: [], VND: [] }, months: {}
     };
   }
-  function loadState() {
+  function normalizeState(saved) {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (!saved || typeof saved !== 'object') return freshState();
       const result = { ...freshState(), ...saved };
       if (!Array.isArray(result.categories) || !result.categories.length) result.categories = freshState().categories;
@@ -541,7 +577,18 @@
       return result;
     } catch (_) { return freshState(); }
   }
+  function loadState() {
+    try { return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); }
+    catch (_) { return freshState(); }
+  }
   let state = loadState();
+  let cloudSession = null;
+  let cloudUserId = null;
+  let cloudUsername = '';
+  let cloudReady = false;
+  let cloudRowExists = false;
+  let cloudSyncTimer = null;
+  let cloudWriteQueue = Promise.resolve();
   let selectedWorkDate = null;
   let selectedShiftId = null;
   let workEntryMode = 'duration';
@@ -588,7 +635,214 @@
     lastDropKey = null;
   }
   function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
-  function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    scheduleCloudSave();
+  }
+  function setCloudStatus(message, error = false) {
+    const element = $('cloudStatus');
+    element.hidden = !cloudSession;
+    element.textContent = message;
+    element.classList.toggle('error', error);
+    const accountButton = $('cloudAccountButton');
+    accountButton.hidden = !cloudSession;
+    accountButton.title = cloudUsername ? `Đăng xuất (${cloudUsername})` : 'Đăng xuất';
+    accountButton.textContent = 'Thoát';
+  }
+  function setAuthMessage(message, error = false) {
+    const element = $('authMessage');
+    element.textContent = message;
+    element.classList.toggle('error', error);
+  }
+  async function cloudRequest(path, options = {}) {
+    const headers = { apikey: CLOUD_PUBLISHABLE_KEY, 'Content-Type': 'application/json', ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}), ...(options.headers || {}) };
+    const response = await fetch(`${CLOUD_URL}${path}`, {
+      method: options.method || 'GET', headers,
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
+    });
+    const raw = await response.text();
+    let payload = null;
+    try { payload = raw ? JSON.parse(raw) : null; } catch (_) { payload = raw; }
+    if (!response.ok) throw new Error(payload?.msg || payload?.message || payload?.error_description || payload?.error || `Cloud error ${response.status}`);
+    return payload;
+  }
+  function usernameEmail(username) { return `${username.toLowerCase()}@login.sochitieu.invalid`; }
+  function stateHasUserData(value) {
+    if (!value || typeof value !== 'object') return false;
+    if (['KRW', 'VND'].some(wallet => (value.shifts?.[wallet]?.length || 0) > 0 || (value.debts?.[wallet]?.length || 0) > 0)) return true;
+    const defaultIds = seedCategories.map(([id]) => id);
+    if (JSON.stringify((value.categories || []).map(item => item.id)) !== JSON.stringify(defaultIds)) return true;
+    if (['KRW', 'VND'].some(wallet => Object.values(value.standards?.[wallet] || {}).some(item => item?.mode !== 'fixed' || Number(item?.value) !== 0))) return true;
+    return Object.values(value.months || {}).some(byWallet => Object.values(byWallet || {}).some(month =>
+      (month?.work?.length || 0) > 0 || (month?.expenses?.length || 0) > 0 || month?.budgets !== null && month?.budgets !== undefined
+    ));
+  }
+  function mergeById(remoteItems = [], localItems = []) {
+    const result = [...remoteItems];
+    const ids = new Set(result.map(item => item?.id).filter(Boolean));
+    for (const item of localItems) {
+      if (item?.id && !ids.has(item.id)) { result.push(item); ids.add(item.id); }
+      else if (!item?.id && !result.some(existing => JSON.stringify(existing) === JSON.stringify(item))) result.push(item);
+    }
+    return result;
+  }
+  function mergeStates(localValue, remoteValue) {
+    const local = normalizeState(localValue), remote = normalizeState(remoteValue);
+    const merged = clone(remote);
+    const categoryIds = new Set(merged.categories.map(item => item.id));
+    for (const category of local.categories) if (!categoryIds.has(category.id)) { merged.categories.push(category); categoryIds.add(category.id); }
+    for (const wallet of ['KRW', 'VND']) {
+      merged.shifts[wallet] = mergeById(remote.shifts[wallet], local.shifts[wallet]);
+      const debts = new Map(remote.debts[wallet].map(item => [item.id, clone(item)]));
+      for (const debt of local.debts[wallet]) {
+        if (!debts.has(debt.id)) debts.set(debt.id, clone(debt));
+        else debts.get(debt.id).payments = mergeById(debts.get(debt.id).payments || [], debt.payments || []);
+      }
+      merged.debts[wallet] = [...debts.values()];
+      merged.standards[wallet] = { ...(local.standards[wallet] || {}), ...(remote.standards[wallet] || {}) };
+    }
+    for (const [monthKey, localWallets] of Object.entries(local.months || {})) {
+      merged.months[monthKey] ||= {};
+      for (const wallet of ['KRW', 'VND']) {
+        const localMonth = localWallets?.[wallet];
+        if (!localMonth) continue;
+        const remoteMonth = merged.months[monthKey][wallet] || { work: [], expenses: [], budgets: null };
+        merged.months[monthKey][wallet] = {
+          work: mergeById(remoteMonth.work || [], localMonth.work || []),
+          expenses: mergeById(remoteMonth.expenses || [], localMonth.expenses || []),
+          budgets: remoteMonth.budgets ?? localMonth.budgets ?? null
+        };
+      }
+    }
+    return normalizeState(merged);
+  }
+  async function fetchCloudState(session) {
+    const rows = await cloudRequest(`/rest/v1/${CLOUD_TABLE}?select=state&user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`, { token: session.access_token });
+    return Array.isArray(rows) && rows.length ? rows[0].state : null;
+  }
+  async function writeCloudState(session = cloudSession, snapshot = state) {
+    if (!session?.user?.id) return;
+    const userId = session.user.id;
+    const copy = clone(snapshot);
+    await cloudRequest(`/rest/v1/${CLOUD_TABLE}?on_conflict=user_id`, {
+      method: 'POST', token: session.access_token,
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: { user_id: userId, state: copy, updated_at: new Date().toISOString() }
+    });
+    if (cloudUserId === userId) { cloudRowExists = true; setCloudStatus('Đã đồng bộ'); }
+  }
+  function scheduleCloudSave() {
+    if (!cloudReady || !cloudSession || (!cloudRowExists && !stateHasUserData(state))) return;
+    clearTimeout(cloudSyncTimer);
+    setCloudStatus('Đang đồng bộ…');
+    cloudSyncTimer = setTimeout(() => {
+      const session = cloudSession, snapshot = clone(state);
+      cloudWriteQueue = cloudWriteQueue.catch(() => {}).then(() => writeCloudState(session, snapshot)).catch(error => {
+        if (cloudUserId === session?.user?.id) setCloudStatus('Chưa đồng bộ', true);
+        console.error('Cloud sync failed:', error);
+      });
+    }, 500);
+  }
+  function saveLocalBackup(value) {
+    try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(value)); } catch (_) { }
+  }
+  async function completeCloudLogin(session, username) {
+    if (!session?.access_token || !session?.refresh_token || !session?.user?.id) throw new Error('Chưa đăng nhập được. Nếu vừa tạo tài khoản, hãy tắt xác nhận email trong Supabase rồi thử lại.');
+    const previousUserId = localStorage.getItem(CLOUD_USER_KEY);
+    const localState = clone(state);
+    localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem(CLOUD_USERNAME_KEY, username);
+    cloudSession = session;
+    cloudUserId = session.user.id;
+    cloudUsername = username;
+    cloudReady = false;
+    setCloudStatus('Đang tải…');
+    const remoteState = await fetchCloudState(session);
+    if (remoteState) {
+      const differentAccount = previousUserId && previousUserId !== session.user.id;
+      if (differentAccount && stateHasUserData(localState)) saveLocalBackup(localState);
+      else if (stateHasUserData(localState)) saveLocalBackup(localState);
+      state = differentAccount || !stateHasUserData(localState)
+        ? normalizeState(remoteState)
+        : mergeStates(localState, remoteState);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(CLOUD_USER_KEY, session.user.id);
+      cloudRowExists = true;
+      cloudReady = true;
+      if (!differentAccount && stateHasUserData(localState)) await writeCloudState(session, state);
+      $('authGate').hidden = true;
+      setCloudStatus('Đã đồng bộ');
+      return;
+    }
+    if (previousUserId && previousUserId !== session.user.id && stateHasUserData(localState)) {
+      saveLocalBackup(localState);
+      state = freshState();
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(CLOUD_USER_KEY, session.user.id);
+    cloudRowExists = false;
+    cloudReady = true;
+    setCloudStatus(stateHasUserData(state) ? 'Đang tải dữ liệu cũ lên…' : 'Đã đăng nhập');
+    if (stateHasUserData(state)) await writeCloudState(session, state);
+    $('authGate').hidden = true;
+  }
+  async function handleCloudAuth(mode) {
+    const username = $('authUsername').value.trim().toLowerCase();
+    const password = $('authPassword').value;
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) return setAuthMessage('Tên tài khoản: 3–32 ký tự, dùng chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.', true);
+    if (password.length < 8) return setAuthMessage('Mật khẩu cần ít nhất 8 ký tự.', true);
+    const buttons = [$('authLogin'), $('authSignup')];
+    buttons.forEach(button => { button.disabled = true; });
+    setAuthMessage(mode === 'signup' ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…');
+    try {
+      const response = await cloudRequest(mode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', {
+        method: 'POST', body: { email: usernameEmail(username), password }
+      });
+      const session = response.session || response;
+      if (!session.access_token) throw new Error('Supabase đang chờ xác nhận email. Hãy tắt Confirm email trong Authentication rồi thử lại.');
+      await completeCloudLogin(session, username);
+      $('authPassword').value = '';
+      render();
+    } catch (error) {
+      const message = String(error.message || '');
+      const normalized = message.toLowerCase();
+      setAuthMessage(normalized.includes('already registered') || normalized.includes('user already exists')
+        ? 'Tên tài khoản đã có. Hãy đăng nhập.'
+        : normalized.includes('invalid login credentials')
+          ? 'Tên tài khoản hoặc mật khẩu chưa đúng.'
+          : message || 'Không kết nối được. Thử lại sau.', true);
+    } finally { buttons.forEach(button => { button.disabled = false; }); }
+  }
+  async function initializeCloud() {
+    render();
+    $('authGate').hidden = false;
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(CLOUD_SESSION_KEY) || 'null'); } catch (_) { return null; } })();
+    if (!saved?.refresh_token) { $('authGate').hidden = false; setAuthMessage(''); return; }
+    cloudUsername = localStorage.getItem(CLOUD_USERNAME_KEY) || '';
+    setAuthMessage('');
+    setCloudStatus('Đang đăng nhập…');
+    try {
+      const refreshed = await cloudRequest('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: saved.refresh_token } });
+      await completeCloudLogin(refreshed, cloudUsername);
+      render();
+    } catch (error) {
+      cloudSession = null; cloudReady = false;
+      $('authGate').hidden = false;
+      setCloudStatus('Chưa đăng nhập', true);
+      setAuthMessage(error.message || 'Hãy đăng nhập lại để đồng bộ.', true);
+      render();
+    }
+  }
+  async function signOutCloud() {
+    clearTimeout(cloudSyncTimer);
+    try { if (cloudSession?.access_token) await cloudRequest('/auth/v1/logout', { method: 'POST', token: cloudSession.access_token }); } catch (_) { }
+    localStorage.removeItem(CLOUD_SESSION_KEY);
+    cloudSession = null; cloudUserId = null; cloudReady = false; cloudRowExists = false;
+    $('authPassword').value = '';
+    $('authGate').hidden = false;
+    setAuthMessage(''); setCloudStatus('');
+    render();
+  }
   function monthData(create = false) {
     state.months ||= {};
     const byWallet = state.months[state.month] || {};
@@ -1234,7 +1488,11 @@
       else if (selectedExpenseDate) { selectedExpenseDate = null; resetExpenseEditor(); render(); }
     }
   });
-  render();
+  $('authLogin').addEventListener('click', () => handleCloudAuth('login'));
+  $('authSignup').addEventListener('click', () => handleCloudAuth('signup'));
+  $('authPassword').addEventListener('keydown', event => { if (event.key === 'Enter') handleCloudAuth('login'); });
+  $('cloudAccountButton').addEventListener('click', signOutCloud);
+  initializeCloud();
 })();
 
   </script>
