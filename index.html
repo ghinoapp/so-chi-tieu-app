@@ -287,10 +287,14 @@
     .category-expense-heading { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
     .quiet-empty { color: var(--muted); font-size: 12px; padding: 7px 0; }
     .category-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 720; margin-bottom: 9px; }
+    .category-actions { display: flex; align-items: center; gap: 8px; }
     .text-button { border: 0; background: none; color: var(--blue); font-size: 12px; font-weight: 680; padding: 5px; }
     .budget-category-list { display: flex; flex-wrap: wrap; gap: 7px; }
     .budget-category-button { border: 1px solid var(--line); background: #fff; color: #475368; border-radius: 9px; padding: 8px 10px; font-size: 11px; }
     .budget-category-button.active { border-color: #a6baf0; background: var(--blue-soft); color: var(--blue); }
+    .budget-category-button.category-sort-item { touch-action: none; user-select: none; cursor: grab; }
+    .budget-category-button.category-sort-item.dragging { opacity: .5; cursor: grabbing; }
+    .budget-category-button.category-sort-item.drop-target { border-color: #88a4ef; background: var(--blue-soft); }
     .budget-detail-panel { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 11px; }
     .budget-detail-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 9px; }
     .budget-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
@@ -414,7 +418,7 @@
         </div>
       </div>
       <div class="panel">
-        <div class="category-head"><span>Mục chi</span><button id="addCategory" class="text-button" type="button">+ Thêm</button></div>
+        <div class="category-head"><span>Mục chi</span><div id="categoryActions" class="category-actions"><button id="sortCategories" class="text-button" type="button">Sắp xếp</button><button id="addCategory" class="text-button" type="button">+ Thêm</button></div><div id="categorySortActions" class="category-actions" hidden><button id="saveCategoryOrder" class="text-button" type="button">Lưu</button><button id="cancelCategoryOrder" class="text-button" type="button">Hủy</button></div></div>
         <div id="budgetCategoryList" class="budget-category-list"></div>
         <div id="budgetDetail" class="budget-detail-panel" hidden></div>
         <div id="categoryExpenseList" class="category-expense-list" hidden></div>
@@ -520,6 +524,12 @@
   let expenseTransferMode = null;
   let expenseTransferIds = new Set();
   let expenseTransferTargetDate = null;
+  let categorySortMode = false;
+  let categoryOrderBeforeSort = null;
+  let categoryLongPressTimer = null;
+  let categoryPress = null;
+  let draggingCategoryId = null;
+  let lastDropKey = null;
   let selectedBudgetCategoryId = null;
   let selectedDebtId = null;
   let editingBudgetCategoryId = null;
@@ -537,6 +547,19 @@
     expenseTransferMode = null;
     expenseTransferIds = new Set();
     expenseTransferTargetDate = null;
+  }
+  function endCategorySorting(restore) {
+    clearTimeout(categoryLongPressTimer);
+    categoryLongPressTimer = null;
+    if (restore && categoryOrderBeforeSort) {
+      const byId = new Map(state.categories.map(category => [category.id, category]));
+      state.categories = categoryOrderBeforeSort.map(id => byId.get(id)).filter(Boolean);
+    }
+    categorySortMode = false;
+    categoryOrderBeforeSort = null;
+    categoryPress = null;
+    draggingCategoryId = null;
+    lastDropKey = null;
   }
   function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
   function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -740,13 +763,17 @@
     $('confirmTransfer').disabled = !expenseTransferTargetDate || expenseTransferTargetDate === selectedExpenseDate;
   }
   function renderBudgets(data) {
-    $('budgetCategoryList').innerHTML = state.categories.map(category => `<button type="button" class="budget-category-button ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-budget-category="${esc(category.id)}">${esc(category.name)}</button>`).join('');
+    $('categoryActions').hidden = categorySortMode;
+    $('categorySortActions').hidden = !categorySortMode;
+    $('budgetCategoryList').innerHTML = state.categories.map(category => categorySortMode
+      ? `<button type="button" class="budget-category-button category-sort-item ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-sort-category="${esc(category.id)}" title="Nhấn giữ để di chuyển">${esc(category.name)}</button>`
+      : `<button type="button" class="budget-category-button ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-budget-category="${esc(category.id)}">${esc(category.name)}</button>`).join('');
     const category = state.categories.find(value => value.id === selectedBudgetCategoryId);
     const panel = $('budgetDetail');
     const categoryEntries = $('categoryExpenseList');
-    panel.hidden = !category;
-    categoryEntries.hidden = !category;
-    if (!category) { panel.innerHTML = ''; categoryEntries.innerHTML = ''; return; }
+    panel.hidden = !category || categorySortMode;
+    categoryEntries.hidden = !category || categorySortMode;
+    if (!category || categorySortMode) { if (!category) { panel.innerHTML = ''; categoryEntries.innerHTML = ''; } return; }
     const config = getBudget(category.id, data);
     const spent = spentByCategory(category.id, data);
     panel.innerHTML = `<div class="budget-detail-title"><strong>${esc(category.name)}</strong>${editable() ? `<button type="button" class="text-button" data-edit-budget="${esc(category.id)}">Sửa</button>` : ''}</div><div class="budget-metrics"><div><span>Ngân sách</span><strong>${money(config.budget)}</strong></div><div><span>Đã chi</span><strong>${money(spent)}</strong></div><div><span>Còn lại</span><strong>${money(config.budget - spent)}</strong></div></div>`;
@@ -827,18 +854,89 @@
     $('confirmModal').classList.add('open');
   }
   function closeDelete() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
+  $('sortCategories').addEventListener('click', () => {
+    if (categorySortMode) return;
+    categoryOrderBeforeSort = state.categories.map(category => category.id);
+    categorySortMode = true;
+    renderBudgets(allMonthData());
+  });
+  $('saveCategoryOrder').addEventListener('click', () => {
+    if (!categorySortMode) return;
+    endCategorySorting(false);
+    persist(); render();
+  });
+  $('cancelCategoryOrder').addEventListener('click', () => {
+    if (!categorySortMode) return;
+    endCategorySorting(true);
+    render();
+  });
+  $('budgetCategoryList').addEventListener('pointerdown', event => {
+    if (!categorySortMode || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const button = event.target.closest('[data-sort-category]');
+    if (!button) return;
+    event.preventDefault();
+    clearTimeout(categoryLongPressTimer);
+    categoryPress = { id: button.dataset.sortCategory, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    categoryLongPressTimer = setTimeout(() => {
+      if (!categoryPress) return;
+      draggingCategoryId = categoryPress.id;
+      button.classList.add('dragging');
+    }, 450);
+  });
+  document.addEventListener('pointermove', event => {
+    if (!categoryPress || event.pointerId !== categoryPress.pointerId) return;
+    if (!draggingCategoryId) {
+      if (Math.hypot(event.clientX - categoryPress.x, event.clientY - categoryPress.y) > 9) {
+        clearTimeout(categoryLongPressTimer);
+        categoryLongPressTimer = null;
+        categoryPress = null;
+      }
+      return;
+    }
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const target = hit?.closest?.('[data-sort-category]');
+    const list = $('budgetCategoryList');
+    const source = [...list.querySelectorAll('[data-sort-category]')].find(item => item.dataset.sortCategory === draggingCategoryId);
+    if (!target || !source || target === source) return;
+    const rect = target.getBoundingClientRect();
+    const sameRow = Math.abs(source.getBoundingClientRect().top - rect.top) < rect.height / 2;
+    const after = sameRow ? event.clientX > rect.left + rect.width / 2 : event.clientY > rect.top + rect.height / 2;
+    const dropKey = `${target.dataset.sortCategory}:${after}`;
+    if (lastDropKey === dropKey) return;
+    if ((!after && source.previousElementSibling === target) || (after && target.nextElementSibling === source)) return;
+    list.querySelectorAll('.drop-target').forEach(item => item.classList.remove('drop-target'));
+    target.classList.add('drop-target');
+    list.insertBefore(source, after ? target.nextElementSibling : target);
+    const byId = new Map(state.categories.map(category => [category.id, category]));
+    state.categories = [...list.querySelectorAll('[data-sort-category]')].map(item => byId.get(item.dataset.sortCategory)).filter(Boolean);
+    lastDropKey = dropKey;
+  });
+  const finishCategoryPointer = event => {
+    if (!categoryPress || event.pointerId !== categoryPress.pointerId) return;
+    clearTimeout(categoryLongPressTimer);
+    categoryLongPressTimer = null;
+    $('budgetCategoryList').querySelectorAll('.dragging, .drop-target').forEach(item => item.classList.remove('dragging', 'drop-target'));
+    categoryPress = null;
+    draggingCategoryId = null;
+    lastDropKey = null;
+  };
+  document.addEventListener('pointerup', finishCategoryPointer);
+  document.addEventListener('pointercancel', finishCategoryPointer);
   $('monthPicker').addEventListener('change', event => {
     if (!/^\d{4}-\d{2}$/.test(event.target.value)) return;
+    if (categorySortMode) endCategorySorting(true);
     state.month = event.target.value; selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null; editingExpenseId = null; resetExpenseTransfer(); selectedBudgetCategoryId = null;
     persist(); render();
   });
   $('walletPicker').addEventListener('change', event => {
+    if (categorySortMode) endCategorySorting(true);
     state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; selectedShiftId = null; selectedExpenseDate = null; editingExpenseId = null; resetExpenseTransfer(); selectedBudgetCategoryId = null; selectedDebtId = null;
     persist(); render();
   });
   document.querySelector('.tabs').addEventListener('click', event => {
     const button = event.target.closest('[data-tab]');
     if (!button) return;
+    if (categorySortMode) endCategorySorting(true);
     selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null; editingExpenseId = null; resetExpenseTransfer();
     state.tab = button.dataset.tab; $('notificationPanel').hidden = true; persist(); render();
   });
@@ -1063,6 +1161,7 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       closeDelete(); closeBudgetEditor(); $('notificationPanel').hidden = true;
+      if (categorySortMode) { endCategorySorting(true); render(); }
       if ($('workModal').classList.contains('open')) { closeWorkModal(); render(); }
       if (expenseTransferMode) { resetExpenseTransfer(); render(); }
       else if (selectedExpenseDate) { selectedExpenseDate = null; resetExpenseEditor(); render(); }
