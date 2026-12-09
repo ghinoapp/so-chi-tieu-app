@@ -287,9 +287,10 @@
     .daily-expense-note, .category-expense-note { margin: 4px 0 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .expense-select-row { width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 8px; }
     .expense-select-row input { width: 17px; height: 17px; accent-color: var(--blue); }
-    .expense-form-actions, .transfer-controls { display: flex; gap: 8px; align-items: center; }
+    .expense-form-actions, .transfer-controls, .expense-actions { display: flex; gap: 8px; align-items: center; }
     .expense-form-actions .btn, .transfer-controls .btn { flex: 1; min-width: 0; }
     .transfer-controls { margin-top: 10px; }
+    .expense-actions { margin-top: 7px; }
     .transfer-hint { flex: 1; color: var(--muted); font-size: 11px; }
     .day-cell.transfer-target { background: var(--green-soft); box-shadow: inset 0 0 0 2px #68b79b; }
     .category-expense-list { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -416,7 +417,11 @@
             <div class="expense-form-actions"><button id="expenseSubmitButton" class="btn btn-primary" type="submit">Thêm</button><button id="cancelExpenseEdit" class="btn btn-outline" type="button" hidden>Hủy</button></div>
           </form>
           <div id="dayExpenseList" class="record-list"></div>
-          <button id="startTransfer" class="text-button" type="button" hidden>Chuyển mục</button>
+          <div class="expense-actions">
+            <button id="startTransfer" class="text-button" type="button" hidden>Chuyển mục</button>
+            <button id="sortCategories" class="text-button" type="button">Sắp xếp</button>
+            <div id="categorySortActions" class="category-actions" hidden><button id="saveCategoryOrder" class="text-button" type="button">Lưu</button><button id="cancelCategoryOrder" class="text-button" type="button">Hủy</button></div>
+          </div>
           <div id="transferSelectionControls" class="transfer-controls" hidden>
             <button id="chooseTransferDestination" class="btn btn-outline" type="button" disabled>Chọn nơi đến</button>
             <button id="cancelTransferSelection" class="btn btn-quiet" type="button">Hủy</button>
@@ -429,7 +434,7 @@
         </div>
       </div>
       <div class="panel">
-        <div class="category-head"><span>Mục chi</span><div id="categoryActions" class="category-actions"><button id="sortCategories" class="text-button" type="button">Sắp xếp</button><button id="addCategory" class="text-button" type="button">+ Thêm</button></div><div id="categorySortActions" class="category-actions" hidden><button id="saveCategoryOrder" class="text-button" type="button">Lưu</button><button id="cancelCategoryOrder" class="text-button" type="button">Hủy</button></div></div>
+        <div class="category-head"><span>Mục chi</span><div id="categoryActions" class="category-actions"><button id="addCategory" class="text-button" type="button">+ Thêm</button></div></div>
         <div id="budgetCategoryList" class="budget-category-list"></div>
         <div id="budgetDetail" class="budget-detail-panel" hidden></div>
         <div id="categoryExpenseList" class="category-expense-list" hidden></div>
@@ -803,7 +808,7 @@
       $('dayExpenseList').innerHTML = '';
     }
     $('expenseForm').hidden = Boolean(expenseTransferMode);
-    $('startTransfer').hidden = !selectedExpenseDate || !dayExpenses.length || !editable() || Boolean(expenseTransferMode);
+    $('startTransfer').hidden = !selectedExpenseDate || !dayExpenses.length || !editable() || Boolean(expenseTransferMode) || categorySortMode;
     $('transferSelectionControls').hidden = expenseTransferMode !== 'select';
     $('transferDestinationControls').hidden = expenseTransferMode !== 'destination';
     $('chooseTransferDestination').disabled = expenseTransferIds.size === 0;
@@ -815,6 +820,8 @@
   function renderBudgets(data) {
     $('categoryActions').hidden = categorySortMode;
     $('categorySortActions').hidden = !categorySortMode;
+    $('sortCategories').hidden = categorySortMode || Boolean(expenseTransferMode);
+    $('startTransfer').hidden = categorySortMode || !selectedExpenseDate || !data.expenses.some(item => item.date === selectedExpenseDate) || !editable() || Boolean(expenseTransferMode);
     $('budgetCategoryList').innerHTML = state.categories.map(category => categorySortMode
       ? `<button type="button" class="budget-category-button category-sort-item ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-sort-category="${esc(category.id)}" title="Nhấn giữ để di chuyển">${esc(category.name)}</button>`
       : `<button type="button" class="budget-category-button ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-budget-category="${esc(category.id)}">${esc(category.name)}</button>`).join('');
