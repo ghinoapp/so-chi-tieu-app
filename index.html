@@ -248,6 +248,7 @@
     .shift-chip { display: flex; gap: 5px; align-items: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 9px; color: #465268; font-size: 11px; }
     .shift-chip .small-action { width: 20px; height: 20px; font-size: 16px; }
     .work-total { font-size: 14px; font-weight: 750; margin-bottom: 13px; }
+    .selected-day-panel { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
     .day-cell { appearance: none; text-align: left; font: inherit; color: var(--ink); border-left: 0; border-top: 0; cursor: pointer; }
     .day-cell:disabled { opacity: 1; cursor: default; }
     .day-cell.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 1px #8ea9ef; }
@@ -270,6 +271,13 @@
     .expense-entry > span:first-child { color: var(--muted); font-size: 11px; }
     .expense-entry strong { white-space: nowrap; }
     .expense-entry .small-action { width: 24px; height: 24px; }
+    .daily-expense-row, .category-expense-row { display: grid; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #edf0f4; font-size: 11px; }
+    .daily-expense-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .category-expense-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .daily-expense-row strong, .category-expense-row strong { white-space: nowrap; }
+    .daily-expense-row > span:first-child, .category-expense-row > span:first-child { color: var(--muted); }
+    .category-expense-list { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .category-expense-heading { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
     .quiet-empty { color: var(--muted); font-size: 12px; padding: 7px 0; }
     .category-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 720; margin-bottom: 9px; }
     .text-button { border: 0; background: none; color: var(--blue); font-size: 12px; font-weight: 680; padding: 5px; }
@@ -376,15 +384,21 @@
       <div class="panel">
         <div class="calendar-head"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span><span>Thứ 7</span><span>Chủ nhật</span></div>
         <div id="expenseCalendar" class="calendar"></div>
-      </div>
-      <div class="panel expense-records">
-        <div class="expense-list-heading">Đã nhập</div>
-        <div id="transactionList" class="record-list"></div>
+        <div id="selectedExpensePanel" class="selected-day-panel" hidden>
+          <div class="selected-day-title" id="selectedExpenseDayTitle"></div>
+          <form id="expenseForm" class="form-grid expense-form">
+            <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+            <div class="field"><label for="expenseCategory">Mục</label><select id="expenseCategory" required></select></div>
+            <button class="btn btn-primary" type="submit">Thêm</button>
+          </form>
+          <div id="dayExpenseList" class="record-list"></div>
+        </div>
       </div>
       <div class="panel">
         <div class="category-head"><span>Mục chi</span><button id="addCategory" class="text-button" type="button">+ Thêm</button></div>
         <div id="budgetCategoryList" class="budget-category-list"></div>
         <div id="budgetDetail" class="budget-detail-panel" hidden></div>
+        <div id="categoryExpenseList" class="category-expense-list" hidden></div>
       </div>
     </section>
 
@@ -422,18 +436,6 @@
       </div>
       <div id="dayWorkList" class="record-list"></div>
       <div class="modal-actions"><button id="closeWorkModal" class="btn btn-outline" type="button">Đóng</button><button id="saveWorkHours" class="btn btn-primary" type="button">Lưu</button></div>
-    </div>
-  </div>
-
-  <div id="expenseModal" class="modal-backdrop work-modal" role="dialog" aria-modal="true" aria-labelledby="selectedExpenseDayTitle">
-    <div class="modal">
-      <h2 id="selectedExpenseDayTitle" class="selected-day-title"></h2>
-      <form id="expenseForm" class="form-grid expense-form">
-        <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-        <div class="field"><label for="expenseCategory">Mục</label><select id="expenseCategory" required></select></div>
-        <button class="btn btn-primary" type="submit">Thêm</button>
-      </form>
-      <div class="modal-actions"><button id="closeExpenseModal" class="btn btn-outline" type="button">Đóng</button></div>
     </div>
   </div>
 
@@ -670,23 +672,38 @@
       cells.push(`<button type="button" class="day-cell ${inside ? '' : 'outside'} ${todayCell ? 'today' : ''}" data-expense-date="${key}" ${inside ? '' : 'disabled'}>${todayCell ? `<strong class="day-number today-number">${shown}</strong>` : `<span class="day-number">${shown}</span>`}${total ? `<span class="day-amount expense-day-amount">${money(total)}</span>` : ''}</button>`);
     }
     $('expenseCalendar').innerHTML = cells.join('');
-    $('expenseModal').classList.toggle('open', Boolean(selectedExpenseDate));
-    if (selectedExpenseDate) $('selectedExpenseDayTitle').textContent = formatDate(selectedExpenseDate, { weekday: 'long', day: 'numeric', month: 'long' });
-    const expenses = [...data.expenses].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
-    $('transactionList').innerHTML = expenses.length ? expenses.map(item => {
-      const category = state.categories.find(value => value.id === item.categoryId)?.name || 'Mục chi';
-      return `<div class="expense-entry"><span>${esc(formatDate(item.date))}</span><span>${esc(category)}</span><strong>${money(item.amount)}</strong>${deleteButton('expense', item.id)}</div>`;
-    }).join('') : `<div class="quiet-empty">Chưa có khoản chi</div>`;
+    $('selectedExpensePanel').hidden = !selectedExpenseDate;
+    if (selectedExpenseDate) {
+      $('selectedExpenseDayTitle').textContent = formatDate(selectedExpenseDate, { weekday: 'long', day: 'numeric', month: 'long' });
+      const dayExpenses = data.expenses.filter(item => item.date === selectedExpenseDate).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      $('dayExpenseList').innerHTML = dayExpenses.map(item => {
+        const category = state.categories.find(value => value.id === item.categoryId)?.name || 'Mục chi';
+        return `<div class="daily-expense-row"><span>${esc(category)}</span><strong>${money(item.amount)}</strong>${deleteButton('expense', item.id)}</div>`;
+      }).join('');
+    } else {
+      $('dayExpenseList').innerHTML = '';
+    }
   }
   function renderBudgets(data) {
     $('budgetCategoryList').innerHTML = state.categories.map(category => `<button type="button" class="budget-category-button ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-budget-category="${esc(category.id)}">${esc(category.name)}</button>`).join('');
     const category = state.categories.find(value => value.id === selectedBudgetCategoryId);
     const panel = $('budgetDetail');
+    const categoryEntries = $('categoryExpenseList');
     panel.hidden = !category;
-    if (!category) { panel.innerHTML = ''; return; }
+    categoryEntries.hidden = !category;
+    if (!category) { panel.innerHTML = ''; categoryEntries.innerHTML = ''; return; }
     const config = getBudget(category.id, data);
     const spent = spentByCategory(category.id, data);
     panel.innerHTML = `<div class="budget-detail-title"><strong>${esc(category.name)}</strong>${editable() ? `<button type="button" class="text-button" data-edit-budget="${esc(category.id)}">Sửa</button>` : ''}</div><div class="budget-metrics"><div><span>Ngân sách</span><strong>${money(config.budget)}</strong></div><div><span>Đã chi</span><strong>${money(spent)}</strong></div><div><span>Còn lại</span><strong>${money(config.budget - spent)}</strong></div></div>`;
+    const months = [...new Set([...Object.keys(state.months || {}), state.month])].filter(key => /^\d{4}-\d{2}$/.test(key)).sort();
+    const groups = months.map(key => {
+      const monthDataForWallet = key === state.month ? data : state.months[key]?.[state.wallet];
+      const entries = (monthDataForWallet?.expenses || []).filter(item => item.categoryId === category.id).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+      if (!entries.length) return '';
+      const [year, month] = key.split('-').map(Number);
+      return `<section class="category-month-group"><div class="category-expense-heading">Tháng ${month} năm ${year}</div>${entries.map(item => `<div class="category-expense-row"><span>${esc(formatDate(item.date))}</span><strong>${money(item.amount)}</strong></div>`).join('')}</section>`;
+    }).join('');
+    categoryEntries.innerHTML = groups || '<div class="quiet-empty">Chưa có khoản chi</div>';
   }
   function debtRemaining(debt) {
     const paid = debt.payments.filter(payment => payment.paid).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
@@ -798,7 +815,7 @@
   });
   $('expenseCalendar').addEventListener('click', event => {
     const day = event.target.closest('[data-expense-date]')?.dataset.expenseDate;
-    if (!day || !editable()) return;
+    if (!day) return;
     selectedExpenseDate = day;
     $('expenseForm').reset();
     render();
@@ -835,11 +852,7 @@
     if (!safeDateInMonth(date) || !(amount > 0) || !state.categories.some(category => category.id === categoryId)) return;
     const data = monthData(true);
     data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, createdAt: new Date().toISOString() });
-    selectedExpenseDate = null; persist(); event.target.reset(); render();
-  });
-  $('closeExpenseModal').addEventListener('click', () => { selectedExpenseDate = null; $('expenseForm').reset(); render(); });
-  $('expenseModal').addEventListener('click', event => {
-    if (event.target === $('expenseModal')) { selectedExpenseDate = null; $('expenseForm').reset(); render(); }
+    persist(); event.target.reset(); render();
   });
   $('debtForm').addEventListener('submit', event => {
     event.preventDefault();
@@ -928,7 +941,7 @@
     if (event.key === 'Escape') {
       closeDelete(); closeBudgetEditor(); $('notificationPanel').hidden = true;
       if ($('workModal').classList.contains('open')) { closeWorkModal(); render(); }
-      if ($('expenseModal').classList.contains('open')) { selectedExpenseDate = null; $('expenseForm').reset(); render(); }
+      if (selectedExpenseDate) { selectedExpenseDate = null; $('expenseForm').reset(); render(); }
     }
   });
   render();
