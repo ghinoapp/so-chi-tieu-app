@@ -25,11 +25,13 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+    html, body { overflow-x: clip; }
     [hidden] { display: none !important; }
-    body { margin: 0; background: var(--canvas); color: var(--ink); min-height: 100vh; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-height: 100vh; min-height: 100dvh; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 34px 28px 56px; }
+    .shell { width: min(1120px, 100%); min-width: 0; margin: 0 auto; padding: 34px 28px 56px; overflow-x: clip; }
     .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 26px; }
     .brand { display: flex; gap: 13px; align-items: center; }
     .brand-mark { width: 46px; height: 46px; border-radius: 15px; background: var(--blue); color: white; display: grid; place-items: center; box-shadow: 0 7px 18px #3466db30; }
@@ -77,9 +79,9 @@
     .btn:disabled { opacity: .48; cursor: not-allowed; }
     .helper { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 9px; }
     .divider { height: 1px; background: var(--line); margin: 18px 0; }
-    .calendar-head { display: grid; grid-template-columns: repeat(7, 1fr); color: #8a94a3; font-size: 10px; text-align: center; padding: 0 0 7px; }
-    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-    .day-cell { min-height: 74px; padding: 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+    .calendar-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); color: #8a94a3; font-size: 10px; text-align: center; padding: 0 0 7px; }
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .day-cell { min-width: 0; min-height: 74px; padding: 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
     .day-cell.outside { background: #fafbfd; color: #b4bdc8; }
     .day-cell.today { background: #f4f7ff; }
     .day-number { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #596578; }
@@ -144,9 +146,9 @@
     .alert-title { font-size: 12px; font-weight: 730; }
     .alert-copy { font-size: 11px; color: #727d8d; line-height: 1.5; margin-top: 4px; }
     .footnote { color: var(--muted); font-size: 10px; line-height: 1.5; margin: 13px 2px 0; }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 10; padding: 20px; display: none; place-items: center; background: #17213366; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; padding: 12px; display: none; place-items: center; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background: #17213366; }
     .modal-backdrop.open { display: grid; }
-    .modal { width: min(410px, 100%); background: white; border-radius: 17px; padding: 22px; box-shadow: 0 20px 70px #17213335; }
+    .modal { width: min(410px, 100%); min-width: 0; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background: white; border-radius: 17px; padding: 22px; box-shadow: 0 20px 70px #17213335; }
     .modal h2 { margin: 0; font-size: 17px; }
     .modal p { color: var(--muted); font-size: 12px; line-height: 1.5; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
@@ -178,9 +180,8 @@
       .shell { padding: 20px 13px calc(28px + env(safe-area-inset-bottom)); }
       h1 { font-size: 20px; }
       .brand-mark { width: 42px; height: 42px; }
-      .tabs { width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; margin-bottom: 18px; }
-      .tabs::-webkit-scrollbar { display: none; }
-      .tab { flex: 1 0 auto; padding: 9px 10px; font-size: 11px; }
+      .tabs { width: 100%; min-width: 0; overflow: hidden; gap: 2px; margin-bottom: 18px; }
+      .tab { flex: 1 1 0; min-width: 0; white-space: normal; text-align: center; line-height: 1.2; padding: 9px 4px; font-size: 11px; }
       .tab .tab-count { margin-left: 3px; }
       .control { height: 40px; font-size: 12px; }
       input[type="month"] { min-width: 0; }
@@ -306,7 +307,7 @@
       .control { height: 38px; padding: 0 7px; font-size: 11px; }
       input[type="month"] { min-width: 0; width: auto; flex: 1; }
       .wallet-select { min-width: 90px; width: auto; flex: 1; }
-      .tabs { width: 100%; overflow-x: auto; }
+      .tabs { width: 100%; overflow: hidden; }
       .panel { padding: 13px; }
       .shift-form, .expense-form { gap: 8px; }
       .calendar-head { font-size: 8px; }
