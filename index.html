@@ -243,7 +243,7 @@
     .lock-note { padding: 8px 11px; font-size: 12px; margin: -4px 0 12px; }
     .panel { padding: 16px; margin-bottom: 12px; box-shadow: none; border-radius: 14px; }
     .shift-form { grid-template-columns: 1fr 1fr auto; }
-    .expense-form { grid-template-columns: 1fr 1.2fr .9fr auto; }
+    .expense-form { grid-template-columns: 1fr 1.2fr 1.4fr auto; }
     .shift-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
     .shift-chip { display: flex; gap: 5px; align-items: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 9px; color: #465268; font-size: 11px; }
     .shift-chip .small-action { width: 20px; height: 20px; font-size: 16px; }
@@ -271,11 +271,18 @@
     .expense-entry > span:first-child { color: var(--muted); font-size: 11px; }
     .expense-entry strong { white-space: nowrap; }
     .expense-entry .small-action { width: 24px; height: 24px; }
-    .daily-expense-row, .category-expense-row { display: grid; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #edf0f4; font-size: 11px; }
-    .daily-expense-row { grid-template-columns: minmax(0, 1fr) auto auto; }
-    .category-expense-row { grid-template-columns: minmax(0, 1fr) auto; }
-    .daily-expense-row strong, .category-expense-row strong { white-space: nowrap; }
-    .daily-expense-row > span:first-child, .category-expense-row > span:first-child { color: var(--muted); }
+    .daily-expense-item, .category-expense-item { padding: 9px 0; border-top: 1px solid #edf0f4; }
+    .daily-expense-head, .category-expense-head { display: flex; align-items: center; gap: 8px; }
+    .daily-expense-main, .category-expense-main { min-width: 0; flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; padding: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; font-size: 11px; }
+    .daily-expense-main strong, .category-expense-main strong { white-space: nowrap; }
+    .daily-expense-note, .category-expense-note { margin: 4px 0 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .expense-select-row { width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .expense-select-row input { width: 17px; height: 17px; accent-color: var(--blue); }
+    .expense-form-actions, .transfer-controls { display: flex; gap: 8px; align-items: center; }
+    .expense-form-actions .btn, .transfer-controls .btn { flex: 1; min-width: 0; }
+    .transfer-controls { margin-top: 10px; }
+    .transfer-hint { flex: 1; color: var(--muted); font-size: 11px; }
+    .day-cell.transfer-target { background: var(--green-soft); box-shadow: inset 0 0 0 2px #68b79b; }
     .category-expense-list { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
     .category-expense-heading { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
     .quiet-empty { color: var(--muted); font-size: 12px; padding: 7px 0; }
@@ -306,7 +313,7 @@
     .work-modal .modal-actions { margin-top: 18px; }
     @media (max-width: 800px) {
       .shift-form, .expense-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .shift-form .btn, .expense-form .btn { grid-column: 1 / -1; }
+      .shift-form .btn, .expense-form-actions { grid-column: 1 / -1; }
     }
     @media (max-width: 520px) {
       .shell { padding: 16px 12px calc(24px + env(safe-area-inset-bottom)); }
@@ -322,6 +329,7 @@
       .tabs { width: 100%; overflow: hidden; }
       .panel { padding: 13px; }
       .shift-form, .expense-form { gap: 8px; }
+      .expense-note-field, .expense-form-actions { grid-column: 1 / -1; }
       .calendar-head { font-size: 8px; }
       .day-cell { min-height: 51px; padding: 4px; }
       .day-amount { font-size: 8px; }
@@ -389,9 +397,20 @@
           <form id="expenseForm" class="form-grid expense-form">
             <div class="field"><label for="expenseAmount">Số tiền</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
             <div class="field"><label for="expenseCategory">Mục</label><select id="expenseCategory" required></select></div>
-            <button class="btn btn-primary" type="submit">Thêm</button>
+            <div class="field expense-note-field"><label for="expenseNote">Nội dung</label><input id="expenseNote" type="text" maxlength="120" placeholder=""></div>
+            <div class="expense-form-actions"><button id="expenseSubmitButton" class="btn btn-primary" type="submit">Thêm</button><button id="cancelExpenseEdit" class="btn btn-outline" type="button" hidden>Hủy</button></div>
           </form>
           <div id="dayExpenseList" class="record-list"></div>
+          <button id="startTransfer" class="text-button" type="button" hidden>Chuyển mục</button>
+          <div id="transferSelectionControls" class="transfer-controls" hidden>
+            <button id="chooseTransferDestination" class="btn btn-outline" type="button" disabled>Chọn nơi đến</button>
+            <button id="cancelTransferSelection" class="btn btn-quiet" type="button">Hủy</button>
+          </div>
+          <div id="transferDestinationControls" class="transfer-controls" hidden>
+            <span id="transferHint" class="transfer-hint">Chọn ngày đến trên lịch</span>
+            <button id="confirmTransfer" class="btn btn-primary" type="button" disabled>Chuyển</button>
+            <button id="cancelTransferDestination" class="btn btn-quiet" type="button">Hủy</button>
+          </div>
         </div>
       </div>
       <div class="panel">
@@ -497,6 +516,10 @@
   let selectedWorkDate = null;
   let selectedShiftId = null;
   let selectedExpenseDate = null;
+  let editingExpenseId = null;
+  let expenseTransferMode = null;
+  let expenseTransferIds = new Set();
+  let expenseTransferTargetDate = null;
   let selectedBudgetCategoryId = null;
   let selectedDebtId = null;
   let editingBudgetCategoryId = null;
@@ -504,6 +527,17 @@
   let toastTimer;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  function resetExpenseEditor() {
+    editingExpenseId = null;
+    $('expenseForm').reset();
+    $('expenseSubmitButton').textContent = 'Thêm';
+    $('cancelExpenseEdit').hidden = true;
+  }
+  function resetExpenseTransfer() {
+    expenseTransferMode = null;
+    expenseTransferIds = new Set();
+    expenseTransferTargetDate = null;
+  }
   function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
   function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   function monthData(create = false) {
@@ -669,20 +703,41 @@
       const key = inside ? `${state.month}-${String(day).padStart(2, '0')}` : '';
       const total = inside ? data.expenses.filter(item => item.date === key).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
       const todayCell = key === TODAY_KEY;
-      cells.push(`<button type="button" class="day-cell ${inside ? '' : 'outside'} ${todayCell ? 'today' : ''}" data-expense-date="${key}" ${inside ? '' : 'disabled'}>${todayCell ? `<strong class="day-number today-number">${shown}</strong>` : `<span class="day-number">${shown}</span>`}${total ? `<span class="day-amount expense-day-amount">${money(total)}</span>` : ''}</button>`);
+      const selected = key && key === selectedExpenseDate;
+      const target = expenseTransferMode === 'destination' && key && key === expenseTransferTargetDate;
+      cells.push(`<button type="button" class="day-cell ${inside ? '' : 'outside'} ${todayCell ? 'today' : ''} ${selected ? 'selected' : ''} ${target ? 'transfer-target' : ''}" data-expense-date="${key}" ${inside ? '' : 'disabled'}>${todayCell ? `<strong class="day-number today-number">${shown}</strong>` : `<span class="day-number">${shown}</span>`}${total ? `<span class="day-amount expense-day-amount">${money(total)}</span>` : ''}</button>`);
     }
     $('expenseCalendar').innerHTML = cells.join('');
     $('selectedExpensePanel').hidden = !selectedExpenseDate;
+    const dayExpenses = selectedExpenseDate ? data.expenses.filter(item => item.date === selectedExpenseDate).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')) : [];
     if (selectedExpenseDate) {
       $('selectedExpenseDayTitle').textContent = formatDate(selectedExpenseDate, { weekday: 'long', day: 'numeric', month: 'long' });
-      const dayExpenses = data.expenses.filter(item => item.date === selectedExpenseDate).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
       $('dayExpenseList').innerHTML = dayExpenses.map(item => {
         const category = state.categories.find(value => value.id === item.categoryId)?.name || 'Mục chi';
-        return `<div class="daily-expense-row"><span>${esc(category)}</span><strong>${money(item.amount)}</strong>${deleteButton('expense', item.id)}</div>`;
+        const note = String(item.note || '').trim();
+        if (expenseTransferMode === 'select') {
+          return `<div class="daily-expense-item"><label class="expense-select-row"><input type="checkbox" data-transfer-expense="${esc(item.id)}" ${expenseTransferIds.has(item.id) ? 'checked' : ''}><span class="daily-expense-main"><span>${esc(category)}</span><strong>${money(item.amount)}</strong></span></label>${note ? `<div class="daily-expense-note">${esc(note)}</div>` : ''}</div>`;
+        }
+        if (expenseTransferMode === 'destination') {
+          return `<div class="daily-expense-item"><div class="daily-expense-head"><div class="daily-expense-main"><span>${esc(category)}</span><strong>${money(item.amount)}</strong></div></div>${note ? `<div class="daily-expense-note">${esc(note)}</div>` : ''}</div>`;
+        }
+        const main = editable()
+          ? `<button class="daily-expense-main" type="button" data-edit-expense="${esc(item.id)}"><span>${esc(category)}</span><strong>${money(item.amount)}</strong></button>`
+          : `<div class="daily-expense-main"><span>${esc(category)}</span><strong>${money(item.amount)}</strong></div>`;
+        return `<div class="daily-expense-item"><div class="daily-expense-head">${main}${deleteButton('expense', item.id)}</div>${note ? `<div class="daily-expense-note">${esc(note)}</div>` : ''}</div>`;
       }).join('');
     } else {
       $('dayExpenseList').innerHTML = '';
     }
+    $('expenseForm').hidden = Boolean(expenseTransferMode);
+    $('startTransfer').hidden = !selectedExpenseDate || !dayExpenses.length || !editable() || Boolean(expenseTransferMode);
+    $('transferSelectionControls').hidden = expenseTransferMode !== 'select';
+    $('transferDestinationControls').hidden = expenseTransferMode !== 'destination';
+    $('chooseTransferDestination').disabled = expenseTransferIds.size === 0;
+    $('transferHint').textContent = expenseTransferTargetDate
+      ? `Nơi đến: ${formatDate(expenseTransferTargetDate)}`
+      : 'Chọn ngày đến trên lịch';
+    $('confirmTransfer').disabled = !expenseTransferTargetDate || expenseTransferTargetDate === selectedExpenseDate;
   }
   function renderBudgets(data) {
     $('budgetCategoryList').innerHTML = state.categories.map(category => `<button type="button" class="budget-category-button ${selectedBudgetCategoryId === category.id ? 'active' : ''}" data-budget-category="${esc(category.id)}">${esc(category.name)}</button>`).join('');
@@ -701,7 +756,7 @@
       const entries = (monthDataForWallet?.expenses || []).filter(item => item.categoryId === category.id).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || ''));
       if (!entries.length) return '';
       const [year, month] = key.split('-').map(Number);
-      return `<section class="category-month-group"><div class="category-expense-heading">Tháng ${month} năm ${year}</div>${entries.map(item => `<div class="category-expense-row"><span>${esc(formatDate(item.date))}</span><strong>${money(item.amount)}</strong></div>`).join('')}</section>`;
+      return `<section class="category-month-group"><div class="category-expense-heading">Tháng ${month} năm ${year}</div>${entries.map(item => `<div class="category-expense-item"><div class="category-expense-head"><div class="category-expense-main"><span>${esc(category.name)}</span><strong>${money(item.amount)}</strong></div></div><div class="category-expense-note">${esc(formatDate(item.date))}${item.note ? ` · ${esc(item.note)}` : ''}</div></div>`).join('')}</section>`;
     }).join('');
     categoryEntries.innerHTML = groups || '<div class="quiet-empty">Chưa có khoản chi</div>';
   }
@@ -774,17 +829,17 @@
   function closeDelete() { $('confirmModal').classList.remove('open'); pendingDelete = null; }
   $('monthPicker').addEventListener('change', event => {
     if (!/^\d{4}-\d{2}$/.test(event.target.value)) return;
-    state.month = event.target.value; selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null; selectedBudgetCategoryId = null;
+    state.month = event.target.value; selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null; editingExpenseId = null; resetExpenseTransfer(); selectedBudgetCategoryId = null;
     persist(); render();
   });
   $('walletPicker').addEventListener('change', event => {
-    state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; selectedShiftId = null; selectedExpenseDate = null; selectedBudgetCategoryId = null; selectedDebtId = null;
+    state.wallet = event.target.value === 'VND' ? 'VND' : 'KRW'; selectedShiftId = null; selectedExpenseDate = null; editingExpenseId = null; resetExpenseTransfer(); selectedBudgetCategoryId = null; selectedDebtId = null;
     persist(); render();
   });
   document.querySelector('.tabs').addEventListener('click', event => {
     const button = event.target.closest('[data-tab]');
     if (!button) return;
-    selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null;
+    selectedWorkDate = null; selectedShiftId = null; selectedExpenseDate = null; editingExpenseId = null; resetExpenseTransfer();
     state.tab = button.dataset.tab; $('notificationPanel').hidden = true; persist(); render();
   });
   $('bellButton').addEventListener('click', () => {
@@ -816,9 +871,72 @@
   $('expenseCalendar').addEventListener('click', event => {
     const day = event.target.closest('[data-expense-date]')?.dataset.expenseDate;
     if (!day) return;
+    if (expenseTransferMode === 'select') return;
+    if (expenseTransferMode === 'destination') {
+      if (day === selectedExpenseDate) return setToast('Chọn ngày khác.');
+      expenseTransferTargetDate = day;
+      render();
+      return;
+    }
     selectedExpenseDate = day;
-    $('expenseForm').reset();
+    resetExpenseEditor();
+    resetExpenseTransfer();
     render();
+  });
+  $('dayExpenseList').addEventListener('click', event => {
+    const button = event.target.closest('[data-edit-expense]');
+    if (!button || !editable()) return;
+    const item = allMonthData().expenses.find(expense => expense.id === button.dataset.editExpense);
+    if (!item) return;
+    editingExpenseId = item.id;
+    $('expenseAmount').value = item.amount;
+    $('expenseNote').value = item.note || '';
+    $('expenseCategory').value = item.categoryId;
+    $('expenseSubmitButton').textContent = 'Lưu';
+    $('cancelExpenseEdit').hidden = false;
+    $('expenseAmount').focus();
+  });
+  $('dayExpenseList').addEventListener('change', event => {
+    const checkbox = event.target.closest('[data-transfer-expense]');
+    if (!checkbox) return;
+    if (checkbox.checked) expenseTransferIds.add(checkbox.dataset.transferExpense);
+    else expenseTransferIds.delete(checkbox.dataset.transferExpense);
+    $('chooseTransferDestination').disabled = expenseTransferIds.size === 0;
+  });
+  $('cancelExpenseEdit').addEventListener('click', resetExpenseEditor);
+  $('startTransfer').addEventListener('click', () => {
+    if (!editable() || !selectedExpenseDate) return;
+    editingExpenseId = null;
+    resetExpenseEditor();
+    expenseTransferMode = 'select';
+    expenseTransferIds = new Set();
+    expenseTransferTargetDate = null;
+    renderExpenses(allMonthData());
+  });
+  $('chooseTransferDestination').addEventListener('click', () => {
+    if (!expenseTransferIds.size) return;
+    expenseTransferMode = 'destination';
+    expenseTransferTargetDate = null;
+    render();
+  });
+  const cancelExpenseTransfer = () => { resetExpenseTransfer(); render(); };
+  $('cancelTransferSelection').addEventListener('click', cancelExpenseTransfer);
+  $('cancelTransferDestination').addEventListener('click', cancelExpenseTransfer);
+  $('confirmTransfer').addEventListener('click', () => {
+    if (!editable() || !selectedExpenseDate || !expenseTransferTargetDate || expenseTransferTargetDate === selectedExpenseDate) return;
+    const data = monthData(true);
+    let moved = 0;
+    for (const item of data.expenses) {
+      if (expenseTransferIds.has(item.id) && item.date === selectedExpenseDate) {
+        item.date = expenseTransferTargetDate;
+        moved++;
+      }
+    }
+    if (!moved) return setToast('Chưa chọn khoản chi.');
+    selectedExpenseDate = expenseTransferTargetDate;
+    resetExpenseTransfer();
+    resetExpenseEditor();
+    persist(); render();
   });
   $('dayShiftPicker').addEventListener('click', event => {
     const button = event.target.closest('[data-pick-shift]');
@@ -851,8 +969,13 @@
     const date = selectedExpenseDate, categoryId = $('expenseCategory').value, amount = Number($('expenseAmount').value);
     if (!safeDateInMonth(date) || !(amount > 0) || !state.categories.some(category => category.id === categoryId)) return;
     const data = monthData(true);
-    data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, createdAt: new Date().toISOString() });
-    persist(); event.target.reset(); render();
+    const note = $('expenseNote').value.trim();
+    const existing = editingExpenseId && data.expenses.find(item => item.id === editingExpenseId);
+    if (existing) Object.assign(existing, { date, categoryId, amount, note });
+    else data.expenses.push({ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, date, categoryId, amount, note, createdAt: new Date().toISOString() });
+    editingExpenseId = null;
+    resetExpenseEditor();
+    persist(); render();
   });
   $('debtForm').addEventListener('submit', event => {
     event.preventDefault();
@@ -941,7 +1064,8 @@
     if (event.key === 'Escape') {
       closeDelete(); closeBudgetEditor(); $('notificationPanel').hidden = true;
       if ($('workModal').classList.contains('open')) { closeWorkModal(); render(); }
-      if (selectedExpenseDate) { selectedExpenseDate = null; $('expenseForm').reset(); render(); }
+      if (expenseTransferMode) { resetExpenseTransfer(); render(); }
+      else if (selectedExpenseDate) { selectedExpenseDate = null; resetExpenseEditor(); render(); }
     }
   });
   render();
